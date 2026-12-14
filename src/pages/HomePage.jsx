@@ -3,73 +3,267 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Layers,
   ShieldCheck,
+  Building2,
+  FileCheck2,
+  Activity,
+  Truck,
+  Wrench,
 } from 'lucide-react';
-import { RESEARCH_PROTOCOL_STEPS, EXCLUSIVE_SYSTEMS } from '../data/medtechData';
+import {
+  EQUIPMENT_CATEGORIES,
+  EXCLUSIVE_SYSTEMS,
+  USP_SUPPORT_STEPS,
+} from '../data/medtechData';
+
+// Local device photos stored in /public/equipment/ matching EXCLUSIVE_SYSTEMS order (0 to 23)
+const EQUIPMENT_IMAGES = [
+  '/equipment/ultrasound-1.jpg',
+  '/equipment/ultrasound-2.jpg',
+  '/equipment/xray-1.jpg',
+  '/equipment/xray-2.jpg',
+  '/equipment/cardiology-1.jpg',
+  '/equipment/cardiology-2.jpg',
+  '/equipment/icu-1.jpg',
+  '/equipment/icu-2.jpg',
+  '/equipment/ot-1.jpg',
+  '/equipment/ot-2.jpg',
+  '/equipment/anesthesia-1.jpg',
+  '/equipment/anesthesia-2.jpg',
+  '/equipment/lab-1.jpg',
+  '/equipment/lab-2.jpg',
+  '/equipment/cssd-1.jpg',
+  '/equipment/cssd-2.jpg',
+  '/equipment/dental-1.jpg',
+  '/equipment/dental-2.jpg',
+  '/equipment/ophthalmology-1.jpg',
+  '/equipment/ophthalmology-2.jpg',
+  '/equipment/physio-1.jpg',
+  '/equipment/physio-2.jpg',
+  '/equipment/obgyn-1.jpg',
+  '/equipment/obgyn-2.jpg',
+];
 
 const HERO_SLIDES = [
   {
     id: 1,
-    tag: 'SQUARE MEDTECH GROUP • EXCLUSIVE MEDTECH',
-    titleLine1: 'Research-Validated',
-    titleHighlight: 'Medical Technology.',
+    tag: 'SQUARE MEDTECH • CERTIFIED MEDICAL EQUIPMENT',
+    titleLine1: 'Globally Certified',
+    titleHighlight: 'Diagnostic & Imaging Systems.',
     description:
-      'Delivering CE MDR, US FDA, and NMPA certified clinical systems to hospitals in Bangladesh—vetted through rigorous biomedical and regulatory science.',
+      'Supplying hospitals and diagnostic centers with EU MDR, US FDA, and China NMPA approved ultrasound, digital X-ray, and cardiology systems.',
     image:
-      'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1920&q=85',
-    caption: 'Diagnostic Imaging • 1.5T Superconducting MRI',
+      'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1920&q=85',
+    caption: 'Diagnostic Ultrasound, Digital X-Ray & Cardiology',
   },
   {
     id: 2,
-    tag: 'NEUROSURGERY • SPINE • MINIMALLY INVASIVE OR',
+    tag: 'OPERATING THEATER • ANESTHESIA & ICU',
     titleLine1: 'Precision Surgical &',
-    titleHighlight: 'Operating Systems.',
+    titleHighlight: 'Critical Care Platforms.',
     description:
-      '80,000 RPM neurosurgical drills and 4K-ICG fluorescence laparoscopy towers backed by European Notified Body CE MDR compliance.',
+      'High-reliability electrosurgical generators, anesthesia workstations, and multiparameter ICU monitors backed by direct factory quality checks.',
     image:
       'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1920&q=85',
-    caption: 'Operating Theater • Neuro & 4K Endoscopic Platforms',
+    caption: 'Operating Theater, Anesthesia & Intensive Care',
   },
   {
     id: 3,
-    tag: 'CRITICAL CARE • CARDIOLOGY • MOLECULAR LAB',
-    titleLine1: 'Advanced ICU &',
-    titleHighlight: 'Diagnostic Platforms.',
+    tag: 'LABORATORY • STERILIZATION • OUTPATIENT CARE',
+    titleLine1: 'Automated Lab &',
+    titleHighlight: 'Clinical CSSD Equipment.',
     description:
-      'Intravascular OCT/FFR consoles, servo-turbine ICU ventilators, and automated CLIA analyzers with full DGDA & FSC readiness.',
+      '5-part hematology analyzers, automated biochemistry systems, Class B autoclaves, and outpatient specialty units with on-site installation.',
     image:
       'https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=1920&q=85',
-    caption: 'Clinical Diagnostics • Automated CLIA & Critical Care',
+    caption: 'Clinical Laboratory, Sterilization & Specialty Clinics',
   },
 ];
 
-export default function HomePage({ onNavigate, onSelectRegTab, onOpenQuote }) {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const featuredSystems = EXCLUSIVE_SYSTEMS.slice(0, 3);
+const STEP_GRAPHICS = [Building2, FileCheck2, Activity, Truck, Wrench];
 
+function CategorySvgIcon({ type }) {
+  switch (type) {
+    case 'ultrasound':
+      return (
+        <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <rect x="3" y="4" width="18" height="12" rx="2" />
+          <path d="M8 20h8M12 16v4" strokeLinecap="round" />
+          <path d="M7 11c2-3 4-3 5 0s3 3 5 0" strokeLinecap="round" />
+        </svg>
+      );
+    case 'xray':
+      return (
+        <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <rect x="4" y="3" width="16" height="18" rx="2" />
+          <path d="M12 7v10M8 10h8M9 14h6" strokeLinecap="round" />
+        </svg>
+      );
+    case 'cardiology':
+      return (
+        <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          <path d="M6 12h3l1.5-3 3 6 1.5-3H18" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'icu':
+      return (
+        <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <rect x="2" y="5" width="20" height="13" rx="2" />
+          <path d="M5 12h3l2-4 3 7 2-3h4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M9 21h6" strokeLinecap="round" />
+        </svg>
+      );
+    case 'surgery':
+      return (
+        <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <circle cx="7" cy="18" r="2.5" />
+          <circle cx="13" cy="18" r="2.5" />
+          <path d="M8.5 16L14 4M11.5 16L6 4" strokeLinecap="round" />
+          <path d="M18 4v11l2 2v3h-2V15" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'anesthesia':
+      return (
+        <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <path d="M9 4h6M12 4v4" strokeLinecap="round" />
+          <rect x="6" y="8" width="12" height="10" rx="2" />
+          <path d="M9 13h6M12 18v3" strokeLinecap="round" />
+        </svg>
+      );
+    case 'lab':
+      return (
+        <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <path d="M9 3h6M10 3v5l-5 9a2 2 0 001.7 3h10.6a2 2 0 001.7-3l-5-9V3" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M7.5 14h9" strokeLinecap="round" />
+        </svg>
+      );
+    case 'sterilization':
+      return (
+        <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <rect x="4" y="4" width="16" height="16" rx="2" />
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 8v8M8 12h8" strokeLinecap="round" />
+        </svg>
+      );
+    case 'dentistry':
+      return (
+        <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <path d="M8 3c-2.5 0-4 2-4 4.5 0 2.5 1 4.5 1.5 7.5.4 2.5 1 5 2.5 5s1.8-3 4-3 2.5 3 4 3 2.1-2.5 2.5-5c.5-3 1.5-5 1.5-7.5C20 5 18.5 3 16 3c-1.8 0-2.8 1-4 1s-2.2-1-4-1z" />
+        </svg>
+      );
+    case 'ophthalmology':
+      return (
+        <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      );
+    case 'rehab':
+      return (
+        <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <circle cx="12" cy="5" r="2" />
+          <path d="M7 10h10M12 7v7l-3 6M12 14l3 6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 24 24" className="w-10 h-10 text-white" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <circle cx="12" cy="7" r="3" />
+          <path d="M6 20v-2a6 6 0 0112 0v2" strokeLinecap="round" />
+          <path d="M12 13v4M10 15h4" strokeLinecap="round" />
+        </svg>
+      );
+  }
+}
+
+export default function HomePage({
+  onNavigate,
+  onSelectRegTab,
+  onSelectCategory,
+  onOpenQuote,
+  t,
+}) {
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  // Sequential 5-stage process flow state
+  const [activeStep, setActiveStep] = useState(0);
+  const [isStepPaused, setIsStepPaused] = useState(false);
+
+  // Map every system to its exact local photo in /public/equipment/ before filtering featured items
+  const systemsWithLocalImages = EXCLUSIVE_SYSTEMS.map((item, globalIdx) => ({
+    ...item,
+    localImage: EQUIPMENT_IMAGES[globalIdx] || item.image,
+  }));
+
+  // Stepped 1-by-1 right-to-left carousel state
+  const featuredSystems = systemsWithLocalImages.filter((item) => item.featured);
+  const extendedSlides = [...featuredSystems, ...featuredSystems.slice(0, 4)];
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(true);
+  const [isCarouselPaused, setIsCarouselPaused] = useState(false);
+
+  // Hero banner auto-slide (4s)
   useEffect(() => {
-    const timer = setInterval(() => {
+    const heroTimer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 3500);
-    return () => clearInterval(timer);
+    }, 4000);
+    return () => clearInterval(heroTimer);
   }, []);
 
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  // Featured systems stepped 1-card slide every 3.5s (1 enters from right, 1 exits left)
+  useEffect(() => {
+    if (isCarouselPaused) return;
+    const stepTimer = setInterval(() => {
+      setIsAnimating(true);
+      setSlideIndex((prev) => (prev >= featuredSystems.length ? 1 : prev + 1));
+    }, 3500);
+    return () => clearInterval(stepTimer);
+  }, [isCarouselPaused, featuredSystems.length]);
+
+  // Sequential step-by-step highlight flow (1 -> 2 -> 3 -> 4 -> 5)
+  useEffect(() => {
+    if (isStepPaused) return;
+    const flowTimer = setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % USP_SUPPORT_STEPS.length);
+    }, 2500);
+    return () => clearInterval(flowTimer);
+  }, [isStepPaused]);
+
+  const handleNextFeatured = () => {
+    setIsAnimating(true);
+    setSlideIndex((prev) => (prev >= featuredSystems.length ? 1 : prev + 1));
   };
 
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+  const handlePrevFeatured = () => {
+    if (slideIndex === 0) {
+      setIsAnimating(false);
+      setSlideIndex(featuredSystems.length);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setIsAnimating(true);
+          setSlideIndex(featuredSystems.length - 1);
+        });
+      });
+    } else {
+      setIsAnimating(true);
+      setSlideIndex((prev) => prev - 1);
+    }
+  };
+
+  const handleTrackTransitionEnd = () => {
+    if (slideIndex >= featuredSystems.length) {
+      setIsAnimating(false);
+      setSlideIndex(0);
+    }
   };
 
   const activeSlide = HERO_SLIDES[currentSlide];
 
   return (
-    <div className="bg-slate-100">
-      {/* 1. COMPACT, EXECUTIVE HERO SLIDER */}
-      <section className="relative bg-slate-950 text-white overflow-hidden border-b border-slate-300">
-        {/* Background Slides */}
+    <div className="bg-white">
+      {/* 1. HERO BANNER */}
+      <section aria-label="Hero Showcase" className="relative bg-[#071120] text-white overflow-hidden border-b border-slate-200">
         {HERO_SLIDES.map((slide, index) => (
           <div
             key={slide.id}
@@ -80,103 +274,99 @@ export default function HomePage({ onNavigate, onSelectRegTab, onOpenQuote }) {
             <img
               src={slide.image}
               alt={slide.caption}
-              className="w-full h-full object-cover object-center opacity-80"
+              className="w-full h-full object-cover object-center opacity-75"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/92 via-slate-950/60 to-slate-950/20" />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/30" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#071120]/95 via-[#071120]/80 to-[#071120]/30" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#071120]/85 via-transparent to-[#071120]/30" />
           </div>
         ))}
 
-        {/* Main Hero Content Container — Tight Top Spacing */}
-        <div className="relative max-w-7xl mx-auto px-6 pt-10 pb-16 lg:pt-12 lg:pb-20">
+        <div className="relative max-w-7xl mx-auto px-6 pt-12 pb-16 lg:pt-16 lg:pb-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            {/* Left Concise Headline & CTAs */}
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-blue-300 text-[11px] font-mono font-semibold mb-3.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white/15 backdrop-blur-md border border-white/25 text-sky-300 text-[11px] font-bold tracking-wide mb-4">
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
                 {activeSlide.tag}
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.15] text-white">
                 {activeSlide.titleLine1}{' '}
-                <span className="block text-blue-400">{activeSlide.titleHighlight}</span>
+                <span className="block text-sky-400">{activeSlide.titleHighlight}</span>
               </h1>
 
-              <p className="mt-3.5 text-sm sm:text-base text-slate-200 leading-relaxed max-w-lg">
+              <p className="mt-4 text-sm sm:text-base text-slate-100 leading-relaxed max-w-xl">
                 {activeSlide.description}
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-7 flex flex-wrap items-center gap-3.5">
                 <button
                   type="button"
                   onClick={() => onNavigate('regulatory')}
-                  className="bg-brand-blue hover:bg-blue-600 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl inline-flex items-center gap-2 transition shadow-lg"
+                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-6 py-3.5 rounded-lg inline-flex items-center gap-2 transition shadow-lg"
                 >
-                  Regulatory Standards <ArrowRight className="w-4 h-4" />
+                  {t?.heroExploreReg || 'Explore Regulatory Standards'} <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('systems')}
-                  className="bg-black/45 hover:bg-black/65 backdrop-blur-md border border-white/25 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl transition"
+                  className="bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white text-xs sm:text-sm font-bold px-6 py-3.5 rounded-lg transition"
                 >
-                  Exclusive Systems
+                  {t?.heroExploreSys || 'Explore Medical Systems'}
                 </button>
               </div>
             </div>
 
-            {/* Right Compact Frosted-Glass Regulatory Quick-Access Card */}
             <div className="lg:col-span-4 lg:col-start-9">
-              <div className="bg-slate-950/65 backdrop-blur-md border border-white/15 rounded-2xl p-4 shadow-xl">
-                <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
-                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-blue-300 flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5" /> Compliance Quick-Select
+              <div className="bg-[#0B192C]/95 backdrop-blur-md border border-white/25 rounded-xl p-4 shadow-2xl">
+                <div className="flex items-center justify-between pb-2.5 border-b border-white/15">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5" /> {t?.heroQuickTitle || 'Global Compliance Verification'}
                   </span>
-                  <span className="text-[10px] font-mono text-emerald-400 font-semibold">
-                    DGDA READY
+                  <span className="text-[10px] text-emerald-400 font-bold">
+                    {t?.heroQuickVerified || '100% Audited'}
                   </span>
                 </div>
 
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   <button
                     type="button"
-                    onClick={() => onSelectRegTab('CE')}
-                    className="p-2 rounded-lg bg-brand-blue/90 hover:bg-brand-blue text-center transition"
+                    onClick={() => onSelectRegTab('EU_MDR')}
+                    className="p-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-center transition"
                   >
-                    <div className="text-xs font-extrabold text-white">CE MDR</div>
-                    <div className="text-[9px] text-blue-100">BD Priority</div>
+                    <div className="text-xs font-extrabold text-white">EU MDR</div>
+                    <div className="text-[10px] text-blue-100 mt-0.5">EU 2017/745</div>
                   </button>
                   <button
                     type="button"
-                    onClick={() => onSelectRegTab('FDA')}
-                    className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-center transition"
+                    onClick={() => onSelectRegTab('US_FDA')}
+                    className="p-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-center transition"
                   >
                     <div className="text-xs font-extrabold text-white">US FDA</div>
-                    <div className="text-[9px] text-slate-300">510(k)/PMA</div>
+                    <div className="text-[10px] text-slate-200 mt-0.5">510(k) / PMA</div>
                   </button>
                   <button
                     type="button"
-                    onClick={() => onSelectRegTab('NMPA')}
-                    className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-center transition"
+                    onClick={() => onSelectRegTab('CHINA_NMPA')}
+                    className="p-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-center transition"
                   >
-                    <div className="text-xs font-extrabold text-white">NMPA</div>
-                    <div className="text-[9px] text-slate-300">China R&D</div>
+                    <div className="text-xs font-extrabold text-white">China NMPA</div>
+                    <div className="text-[10px] text-slate-200 mt-0.5">Lab Tested</div>
                   </button>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => onNavigate('classification')}
-                  className="mt-3 w-full py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200 flex items-center justify-between transition"
+                  className="mt-3 w-full py-2.5 px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-semibold text-white flex items-center justify-between transition"
                 >
-                  <span>Device Risk Matrix (Class I – III)</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-blue-400" />
+                  <span>{t?.heroQuickMatrix || 'View Device Classification Matrix'}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-sky-400" />
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Bottom Slider Bar */}
-          <div className="mt-10 pt-4 border-t border-white/10 flex items-center justify-between gap-4">
+          <div className="mt-10 pt-4 border-t border-white/20 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5">
                 {HERO_SLIDES.map((s, idx) => (
@@ -187,13 +377,13 @@ export default function HomePage({ onNavigate, onSelectRegTab, onOpenQuote }) {
                     onClick={() => setCurrentSlide(idx)}
                     className={`h-1.5 rounded-full transition-all ${
                       idx === currentSlide
-                        ? 'w-7 bg-brand-blue'
-                        : 'w-2 bg-white/40 hover:bg-white'
+                        ? 'w-8 bg-sky-400'
+                        : 'w-2 bg-white/50 hover:bg-white'
                     }`}
                   />
                 ))}
               </div>
-              <span className="hidden sm:inline-block text-[11px] font-mono text-slate-300">
+              <span className="hidden sm:inline-block text-xs text-slate-200 font-medium">
                 {activeSlide.caption}
               </span>
             </div>
@@ -201,17 +391,19 @@ export default function HomePage({ onNavigate, onSelectRegTab, onOpenQuote }) {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={prevSlide}
-                aria-label="Previous Slide"
-                className="w-8 h-8 rounded-lg bg-black/45 hover:bg-brand-blue border border-white/15 text-white flex items-center justify-center transition"
+                onClick={() =>
+                  setCurrentSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+                }
+                aria-label="Previous"
+                className="w-8 h-8 rounded-lg bg-white/15 hover:bg-blue-600 border border-white/20 text-white flex items-center justify-center transition"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 type="button"
-                onClick={nextSlide}
-                aria-label="Next Slide"
-                className="w-8 h-8 rounded-lg bg-black/45 hover:bg-brand-blue border border-white/15 text-white flex items-center justify-center transition"
+                onClick={() => setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+                aria-label="Next"
+                className="w-8 h-8 rounded-lg bg-white/15 hover:bg-blue-600 border border-white/20 text-white flex items-center justify-center transition"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -220,247 +412,357 @@ export default function HomePage({ onNavigate, onSelectRegTab, onOpenQuote }) {
         </div>
       </section>
 
-      {/* 2. ABOUT US EXECUTIVE SUMMARY (Mother Company First, Then Great Square) */}
-      <section className="py-16 bg-slate-100 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white p-7 sm:p-8 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
-            <div>
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
-                01 / Parent Holding Group
-              </span>
-              <h2 className="mt-1.5 text-xl sm:text-2xl font-extrabold text-navy-900">
-                Square MedTech Group
-              </h2>
-              <p className="mt-3 text-sm text-slate-600 leading-relaxed">
-                Headquartered in Shenzhen with a regional office in Dhaka, <strong>Square Medical Technology (Shenzhen) Co., Ltd</strong> is led by specialists in Cardiovascular Medicine, Medical Imaging, Orthopedic Surgery, Dentistry, and Biomedical Engineering—governing five specialized healthcare ventures.
-              </p>
-            </div>
-            <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span className="text-slate-500 font-medium">Shenzhen HQ • Dhaka Regional Hub</span>
-              <button
-                type="button"
-                onClick={() => onNavigate('about')}
-                className="font-bold text-brand-blue hover:underline inline-flex items-center gap-1"
-              >
-                Group Profile <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="bg-white p-7 sm:p-8 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
-            <div>
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-brand-blue">
-                02 / Exclusive Medical Equipment Division
-              </span>
-              <h2 className="mt-1.5 text-xl sm:text-2xl font-extrabold text-navy-900">
-                Great Square
-              </h2>
-              <p className="mt-3 text-sm text-slate-600 leading-relaxed">
-                Unlike ordinary trading suppliers, <strong>Great Square</strong> applies our group’s QA/RA regulatory science and clinical board evaluation to bring only verified, high-precision <strong>CE MDR, US FDA, and NMPA</strong> medical equipment to Bangladesh hospitals.
-              </p>
-            </div>
-            <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span className="text-slate-500 font-medium">DGDA & Free Sale Certificate Ready</span>
-              <button
-                type="button"
-                onClick={() => onNavigate('about')}
-                className="font-bold text-brand-blue hover:underline inline-flex items-center gap-1"
-              >
-                Why Great Square <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. REGULATORY STANDARDS & DEVICE CLASSIFICATION SPLIT CARDS */}
-      <section className="py-16 bg-white border-b border-slate-200">
+      {/* 2. MEDICAL EQUIPMENT CATEGORIES */}
+      <section aria-labelledby="categories-heading" className="py-16 bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
-              <span className="text-xs font-mono font-bold uppercase tracking-widest text-brand-blue">
-                Regulatory & Risk Transparency
-              </span>
-              <h2 className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-navy-900">
-                Built for Hospital Compliance & Clinical Confidence
+              <h2
+                id="categories-heading"
+                className="text-2xl sm:text-3xl font-extrabold text-[#0B192C] tracking-tight"
+              >
+                {t?.catSectionTitle || 'Medical Equipment Categories'}
               </h2>
+              <p className="mt-2 text-sm text-slate-700 max-w-2xl">
+                {t?.catSectionSub ||
+                  'Browse globally certified diagnostic, surgical, critical care, and laboratory systems across 12 clinical departments.'}
+              </p>
             </div>
             <button
               type="button"
-              onClick={() => onNavigate('classification')}
-              className="text-xs font-bold text-brand-blue hover:underline inline-flex items-center gap-1"
+              onClick={() => onSelectCategory('All')}
+              className="text-xs font-bold text-blue-700 hover:text-blue-800 inline-flex items-center gap-1.5 shrink-0"
             >
-              View Class I – III Risk Matrix <ArrowRight className="w-3.5 h-3.5" />
+              {t?.viewAllSystems || 'View All Systems'} ({EXCLUSIVE_SYSTEMS.length}) <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div
-              onClick={() => onSelectRegTab('CE')}
-              className="cursor-pointer p-6 rounded-2xl bg-blue-50/70 border-2 border-brand-blue/30 hover:border-brand-blue transition flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-bold text-brand-blue">EU 2017/745</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-blue text-white">
-                    BD Priority
-                  </span>
-                </div>
-                <h3 className="mt-3 text-lg font-extrabold text-navy-900">CE MDR Certified</h3>
-                <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                  European Notified Body audited devices meeting GSPR standards—preferred by top private & corporate hospitals in Bangladesh.
-                </p>
-              </div>
-              <span className="mt-5 text-xs font-bold text-brand-blue inline-flex items-center gap-1">
-                Explore CE Standard <ArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </div>
-
-            <div
-              onClick={() => onSelectRegTab('FDA')}
-              className="cursor-pointer p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-navy-900 transition flex flex-col justify-between"
-            >
-              <div>
-                <span className="text-[11px] font-mono font-bold text-slate-400">21 CFR PART 807</span>
-                <h3 className="mt-3 text-lg font-extrabold text-navy-900">US FDA Cleared</h3>
-                <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                  510(k) cleared, De Novo, and PMA approved surgical, cardiac, and diagnostic systems.
-                </p>
-              </div>
-              <span className="mt-5 text-xs font-bold text-navy-900 inline-flex items-center gap-1">
-                Explore FDA Standard <ArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </div>
-
-            <div
-              onClick={() => onSelectRegTab('NMPA')}
-              className="cursor-pointer p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-navy-900 transition flex flex-col justify-between"
-            >
-              <div>
-                <span className="text-[11px] font-mono font-bold text-slate-400">CHINA NMPA / GB-T</span>
-                <h3 className="mt-3 text-lg font-extrabold text-navy-900">NMPA Approved</h3>
-                <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                  National lab type-tested & clinically validated systems from Shenzhen’s R&D ecosystem.
-                </p>
-              </div>
-              <span className="mt-5 text-xs font-bold text-navy-900 inline-flex items-center gap-1">
-                Explore NMPA Standard <ArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </div>
-
-            <div
-              onClick={() => onNavigate('classification')}
-              className="cursor-pointer p-6 rounded-2xl bg-slate-900 text-white hover:bg-navy-800 transition flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-bold text-blue-300">CLASS I – III</span>
-                  <Layers className="w-4 h-4 text-blue-400" />
-                </div>
-                <h3 className="mt-3 text-lg font-extrabold">Risk Classification</h3>
-                <p className="mt-2 text-xs text-slate-300 leading-relaxed">
-                  Compare Class I, IIa/IIb, and III risk tiers across EU MDR, US FDA, and NMPA with clinical examples.
-                </p>
-              </div>
-              <span className="mt-5 text-xs font-bold text-blue-300 inline-flex items-center gap-1">
-                Open Classification Guide <ArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. 5-STAGE RESEARCH & DEVICE QUALIFICATION PROTOCOL */}
-      <section className="py-16 bg-slate-100 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="max-w-2xl mb-10">
-            <span className="text-xs font-mono font-bold uppercase tracking-widest text-brand-blue">
-              Research-Driven Selection
-            </span>
-            <h2 className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-navy-900">
-              Our 5-Stage Device Qualification Protocol
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            {RESEARCH_PROTOCOL_STEPS.map((item) => (
-              <div
-                key={item.number}
-                className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-sm"
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {EQUIPMENT_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => onSelectCategory(cat.id)}
+                className="relative bg-[#0B192C] hover:bg-[#132847] text-white rounded-xl p-6 text-center flex flex-col items-center justify-center min-h-[195px] shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all group"
               >
-                <span className="text-[11px] font-mono font-extrabold text-brand-blue bg-blue-50 px-2 py-0.5 rounded">
-                  STEP {item.number}
+                <span className="absolute top-4 left-5 text-2xl font-extrabold text-white/25 group-hover:text-white/35 transition">
+                  {cat.num}
                 </span>
-                <h3 className="mt-3 text-sm font-bold text-navy-900">{item.title}</h3>
-                <div className="mt-0.5 text-[11px] font-medium text-slate-400">{item.subtitle}</div>
-                <p className="mt-2.5 text-xs text-slate-600 leading-relaxed">{item.desc}</p>
-              </div>
+
+                <div className="mb-3.5 transform group-hover:scale-105 transition">
+                  <CategorySvgIcon type={cat.iconType} />
+                </div>
+
+                <h3 className="text-[15px] font-bold text-white tracking-wide">
+                  {cat.name}
+                </h3>
+
+                <p className="mt-1.5 text-xs text-slate-200 leading-relaxed max-w-[215px]">
+                  {cat.subtitle}
+                </p>
+              </button>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 5. EXCLUSIVE SYSTEMS SHOWCASE */}
-      <section className="py-16 bg-white">
+      {/* 3. FEATURED EXCLUSIVE MEDICAL SYSTEMS — Clean 1-by-1 Right-to-Left Stepped Slide */}
+      <section
+        aria-labelledby="featured-heading"
+        className="py-16 bg-slate-100/70 border-b border-slate-200"
+        onMouseEnter={() => setIsCarouselPaused(true)}
+        onMouseLeave={() => setIsCarouselPaused(false)}
+      >
         <div className="max-w-7xl mx-auto px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9">
             <div>
-              <span className="text-xs font-mono font-bold uppercase tracking-widest text-brand-blue">
-                Clinical Specialties
-              </span>
-              <h2 className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-navy-900">
-                Featured Exclusive Medical Systems
+              <h2
+                id="featured-heading"
+                className="text-2xl sm:text-3xl font-extrabold text-[#0B192C] tracking-tight"
+              >
+                {t?.featSectionTitle || 'Featured Exclusive Medical Systems'}
               </h2>
+              <p className="mt-2 text-sm text-slate-700 max-w-2xl">
+                {t?.featSectionSub ||
+                  'Clinician-selected, factory-audited medical systems ready for hospital and diagnostic center deployment.'}
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('systems')}
-              className="bg-navy-900 hover:bg-brand-blue text-white text-xs font-bold px-5 py-3 rounded-xl transition inline-flex items-center gap-2 w-fit"
-            >
-              Explore All Specialties <ArrowRight className="w-4 h-4" />
-            </button>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={handlePrevFeatured}
+                aria-label="Previous system"
+                className="w-10 h-10 rounded-lg bg-white border border-slate-300 hover:border-blue-600 text-[#0B192C] hover:text-blue-700 flex items-center justify-center shadow-sm transition"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNextFeatured}
+                aria-label="Next system"
+                className="w-10 h-10 rounded-lg bg-white border border-slate-300 hover:border-blue-600 text-[#0B192C] hover:text-blue-700 flex items-center justify-center shadow-sm transition"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onSelectCategory('All')}
+                className="bg-[#0B192C] hover:bg-blue-700 text-white text-xs font-bold px-5 h-10 rounded-lg transition inline-flex items-center gap-2 shadow-sm"
+              >
+                {t?.viewAllSystems || 'View All Systems'} ({EXCLUSIVE_SYSTEMS.length}) <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {featuredSystems.map((sys) => (
-              <div
-                key={sys.id}
-                className="rounded-2xl border border-slate-200 bg-slate-50/50 overflow-hidden hover:shadow-lg transition flex flex-col"
-              >
-                <div className="h-48 bg-slate-200 relative overflow-hidden">
-                  <img src={sys.image} alt={sys.name} className="w-full h-full object-cover" />
-                  <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                    {sys.certLabels.map((lbl, idx) => (
-                      <span
-                        key={idx}
-                        className="bg-navy-900/90 text-white text-[10px] font-mono font-bold px-2.5 py-1 rounded"
-                      >
-                        {lbl}
+          <div className="overflow-hidden -mx-2.5 py-1">
+            <div
+              onTransitionEnd={handleTrackTransitionEnd}
+              style={{
+                transform: `translate3d(calc(-${slideIndex} * (100% / var(--visible-cards))), 0, 0)`,
+              }}
+              className={`featured-track flex ${
+                isAnimating ? 'transition-transform duration-700 ease-in-out' : ''
+              }`}
+            >
+              {extendedSlides.map((sys, idx) => (
+                <div
+                  key={`${sys.id}-${idx}`}
+                  className="w-full sm:w-1/2 lg:w-1/4 shrink-0 px-2.5"
+                >
+                  <article className="h-full rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+                    <div className="h-44 bg-white border-b border-slate-100 relative overflow-hidden flex items-center justify-center p-3">
+                      <img
+                        src={sys.localImage}
+                        alt={sys.name}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          if (e.currentTarget.src !== sys.image) {
+                            e.currentTarget.src = sys.image;
+                          }
+                        }}
+                        className="w-full h-full object-contain"
+                      />
+                      <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
+                        {sys.certifications.map((cert, i) => (
+                          <span
+                            key={i}
+                            className="bg-[#0B192C] text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm"
+                          >
+                            {cert}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="p-5 flex-1 flex flex-col">
+                      <span className="text-xs font-bold text-blue-700">
+                        {sys.category}
                       </span>
-                    ))}
-                  </div>
+                      <h3 className="mt-1 text-[15px] font-bold text-[#0B192C] leading-snug">
+                        {sys.name}
+                      </h3>
+                      <p className="mt-2 text-xs text-slate-700 leading-relaxed line-clamp-3">
+                        {sys.simpleSummary}
+                      </p>
+
+                      <div className="mt-auto pt-4">
+                        <button
+                          type="button"
+                          onClick={() => onOpenQuote(sys.name)}
+                          className="w-full py-2.5 px-3 rounded-lg bg-slate-100 hover:bg-blue-700 text-[#0B192C] hover:text-white border border-slate-200 hover:border-blue-700 text-xs font-bold transition"
+                        >
+                          {t?.getQuoteSpecs || 'Get Quote & Specs'}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
                 </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
-                <div className="p-6 flex-1 flex flex-col bg-white">
-                  <div className="flex items-center justify-between text-[11px] font-mono font-semibold text-brand-blue">
-                    <span>{sys.specialty}</span>
-                    <span>{sys.riskClass}</span>
+      {/* 4. END-TO-END SOURCING & SUPPORT PROTOCOL (Compact Sequential Graphic Flow) */}
+      <section
+        aria-labelledby="protocol-heading"
+        className="py-14 bg-white border-b border-slate-200"
+        onMouseEnter={() => setIsStepPaused(true)}
+        onMouseLeave={() => setIsStepPaused(false)}
+      >
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9">
+            <div className="max-w-2xl">
+              <h2
+                id="protocol-heading"
+                className="text-2xl sm:text-3xl font-extrabold text-[#0B192C] tracking-tight"
+              >
+                {t?.uspSectionTitle || 'From Factory Verification to After-Sales Care'}
+              </h2>
+              <p className="mt-1.5 text-sm text-slate-700 leading-relaxed">
+                {t?.uspSectionSub ||
+                  'How Great Square protects your clinical investment at every step—from Shenzhen factory screening to installation and long-term biomedical support.'}
+              </p>
+            </div>
+
+            {/* Compact Interactive Step Indicator Pill */}
+            <div className="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg self-start md:self-auto">
+              {USP_SUPPORT_STEPS.map((st, idx) => (
+                <button
+                  key={st.step}
+                  type="button"
+                  onClick={() => setActiveStep(idx)}
+                  className={`px-2 py-0.5 rounded text-[11px] font-bold transition ${
+                    activeStep === idx
+                      ? 'bg-blue-700 text-white shadow-sm'
+                      : 'text-slate-600 hover:text-[#0B192C]'
+                  }`}
+                >
+                  {st.step}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Compact 5-Stage Sequential Pipeline with Directional Arrows */}
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-3 lg:gap-4 items-stretch">
+            {USP_SUPPORT_STEPS.map((item, index) => {
+              const StepIcon = STEP_GRAPHICS[index] || ShieldCheck;
+              const isActive = activeStep === index;
+              const isCompleted = index < activeStep;
+
+              return (
+                <div key={item.step} className="relative flex items-stretch">
+                  <div
+                    onMouseEnter={() => setActiveStep(index)}
+                    onClick={() => setActiveStep(index)}
+                    className={`w-full rounded-xl p-4 border transition-all duration-300 cursor-pointer flex flex-col justify-between ${
+                      isActive
+                        ? 'bg-blue-50/60 border-blue-600 shadow-md -translate-y-0.5'
+                        : isCompleted
+                        ? 'bg-white border-blue-200'
+                        : 'bg-white border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <div>
+                      {/* Compact Side-by-Side Header: Numbered Icon + Badge & Title */}
+                      <div className="flex items-start gap-3">
+                        <div
+                          className={`relative w-10 h-10 rounded-lg shrink-0 flex items-center justify-center transition-colors ${
+                            isActive
+                              ? 'bg-blue-700 text-white ring-4 ring-blue-100'
+                              : isCompleted
+                              ? 'bg-[#0B192C] text-sky-400'
+                              : 'bg-[#0B192C] text-white'
+                          }`}
+                        >
+                          <StepIcon className="w-4 h-4" />
+                          <span
+                            className={`absolute -top-1.5 -left-1.5 w-4 h-4 rounded-full text-[9px] font-extrabold flex items-center justify-center border ${
+                              isActive
+                                ? 'bg-white text-blue-700 border-blue-700'
+                                : 'bg-sky-400 text-[#0B192C] border-[#0B192C]'
+                            }`}
+                          >
+                            {index + 1}
+                          </span>
+                        </div>
+
+                        <div className="min-w-0">
+                          <span
+                            className={`inline-block text-[11px] font-bold leading-none px-2 py-0.5 rounded ${
+                              isActive
+                                ? 'bg-blue-700 text-white'
+                                : 'bg-blue-50 text-blue-800 border border-blue-200'
+                            }`}
+                          >
+                            {item.uspBadge}
+                          </span>
+                          <h3 className="mt-1.5 text-sm font-extrabold text-[#0B192C] leading-snug">
+                            {item.title}
+                          </h3>
+                        </div>
+                      </div>
+
+                      {/* Concise Description */}
+                      <p className="mt-3 text-xs text-slate-700 leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+
+                    {/* Bottom Animated Progress Bar */}
+                    <div className="mt-3.5 h-1 w-full bg-slate-100 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-500 ${
+                          isActive
+                            ? 'w-full bg-blue-700'
+                            : isCompleted
+                            ? 'w-full bg-blue-300'
+                            : 'w-0'
+                        }`}
+                      />
+                    </div>
                   </div>
-                  <h3 className="mt-2 text-lg font-bold text-navy-900 leading-snug">{sys.name}</h3>
-                  <p className="mt-2 text-xs text-slate-600 leading-relaxed">{sys.clinicalFocus}</p>
 
-                  <div className="mt-auto pt-5">
-                    <button
-                      type="button"
-                      onClick={() => onOpenQuote(sys.name)}
-                      className="w-full py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-brand-blue text-white text-xs font-bold transition"
+                  {/* Directional Flow Arrow Between Cards (Desktop) */}
+                  {index < USP_SUPPORT_STEPS.length - 1 && (
+                    <div
+                      aria-hidden="true"
+                      className="hidden lg:flex items-center justify-center -mx-2.5 z-10 pointer-events-none"
                     >
-                      Request Technical Dossier
-                    </button>
-                  </div>
+                      <div
+                        className={`w-6 h-6 rounded-full border flex items-center justify-center shadow-sm transition-all duration-300 ${
+                          isActive || isCompleted
+                            ? 'bg-blue-700 border-blue-700 text-white scale-110'
+                            : 'bg-white border-slate-300 text-slate-500'
+                        }`}
+                      >
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </div>
+                    </div>
+                  )}
                 </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. UNIFIED INSTITUTIONAL BACKING */}
+      <section aria-label="Institutional Backing" className="py-14 bg-slate-100/70">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="bg-white p-8 sm:p-10 rounded-xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="max-w-2xl">
+              <div className="text-xs font-bold text-blue-700">
+                Square Medical Technology (Shenzhen) Co., Ltd
               </div>
-            ))}
+              <h2 className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-[#0B192C] tracking-tight">
+                {t?.homeCtaTitle || 'Equip Your Hospital with Clinician-Verified Systems'}
+              </h2>
+              <p className="mt-2.5 text-sm text-slate-700 leading-relaxed">
+                {t?.homeCtaDesc ||
+                  'Backed by SQUARE MEDTECH’s multidisciplinary board of practicing doctors and biomedical engineers, Great Square sources EU MDR, US FDA, and China NMPA certified equipment directly from Shenzhen with complete installation and warranty support.'}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => onOpenQuote('Complete Product Catalog & Price List')}
+                className="bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold px-6 py-3.5 rounded-lg transition inline-flex items-center gap-2 shadow-sm"
+              >
+                {t?.requestCatalog || 'Request Catalog'} <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('about')}
+                className="bg-slate-100 hover:bg-slate-200 text-[#0B192C] border border-slate-300 text-xs sm:text-sm font-bold px-6 py-3.5 rounded-lg transition"
+              >
+                {t?.homeCtaAboutBtn || 'About Square MedTech'}
+              </button>
+            </div>
           </div>
         </div>
       </section>
