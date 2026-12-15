@@ -8,7 +8,7 @@ import {
   ChevronUp,
   Image as ImageIcon,
 } from 'lucide-react';
-import { EQUIPMENT_CATEGORIES, EXCLUSIVE_SYSTEMS } from '../data/medtechData';
+import { getMedtechData } from '../data/medtechData';
 
 // Exact mapping for all 24 devices in /public/equipment/ (Index 0 to 23)
 const EQUIPMENT_BASE_PATHS = [
@@ -340,9 +340,11 @@ export default function SystemsPage({
   selectedCategory,
   onSelectCategory,
   onOpenQuote,
+  lang = 'en',
   t,
 }) {
-  const defaultCategoryId = EQUIPMENT_CATEGORIES[0]?.id || 'ultrasound';
+  const { categories, systems } = getMedtechData(lang);
+  const defaultCategoryId = categories[0]?.id || 'Diagnostic Ultrasound';
 
   const [activeCatId, setActiveCatId] = useState(
     selectedCategory && selectedCategory !== 'All'
@@ -358,11 +360,11 @@ export default function SystemsPage({
   }, [selectedCategory]);
 
   useEffect(() => {
-    const idx = EQUIPMENT_CATEGORIES.findIndex((c) => c.id === activeCatId);
+    const idx = categories.findIndex((c) => c.id === activeCatId);
     if (idx >= 9) {
       setShowAllDepts(true);
     }
-  }, [activeCatId]);
+  }, [activeCatId, categories]);
 
   const handleDepartmentClick = (catId) => {
     setActiveCatId(catId);
@@ -372,17 +374,17 @@ export default function SystemsPage({
   };
 
   const activeCategoryObj =
-    EQUIPMENT_CATEGORIES.find((c) => c.id === activeCatId) ||
-    EQUIPMENT_CATEGORIES[0];
+    categories.find((c) => c.id === activeCatId) || categories[0];
 
   const visibleDepartments = showAllDepts
-    ? EQUIPMENT_CATEGORIES
-    : EQUIPMENT_CATEGORIES.slice(0, 9);
+    ? categories
+    : categories.slice(0, 9);
 
-  const departmentSystems = EXCLUSIVE_SYSTEMS.map((sys, globalIdx) => ({
-    ...sys,
-    globalIdx,
-  }))
+  const departmentSystems = systems
+    .map((sys, globalIdx) => ({
+      ...sys,
+      globalIdx,
+    }))
     .filter((s) => (s.categoryId || s.category) === activeCatId)
     .slice(0, 2);
 
@@ -397,14 +399,19 @@ export default function SystemsPage({
       name: 'Great Square Exclusive Certified Medical Equipment Systems',
       description:
         'Clinician-selected, factory-audited mid-range medical devices verified for EU MDR, US FDA, and China NMPA compliance across 12 clinical departments.',
-      numberOfItems: EXCLUSIVE_SYSTEMS.length,
-      itemListElement: EXCLUSIVE_SYSTEMS.map((sys, idx) => {
-        const catObj = EQUIPMENT_CATEGORIES.find(
+      numberOfItems: systems.length,
+      itemListElement: systems.map((sys, idx) => {
+        const catObj = categories.find(
           (c) => c.id === (sys.categoryId || sys.category)
         );
         const fallbackInfo = DEVICE_SPECS_CATALOG[idx] || {};
         const descText =
-          sys.summary || sys.description || sys.desc || fallbackInfo.summary || '';
+          sys.simpleSummary ||
+          sys.summary ||
+          sys.description ||
+          sys.desc ||
+          fallbackInfo.summary ||
+          '';
         const imgPath = EQUIPMENT_BASE_PATHS[idx]
           ? `${origin}${EQUIPMENT_BASE_PATHS[idx]}.jpg`
           : sys.image;
@@ -433,7 +440,7 @@ export default function SystemsPage({
         };
       }),
     };
-  }, []);
+  }, [systems, categories]);
 
   return (
     <main className="bg-slate-50 min-h-screen">
@@ -506,7 +513,7 @@ export default function SystemsPage({
               );
             })}
 
-            {EQUIPMENT_CATEGORIES.length > 9 && (
+            {categories.length > 9 && (
               <button
                 type="button"
                 aria-expanded={showAllDepts}
@@ -516,7 +523,7 @@ export default function SystemsPage({
                 <span>
                   {showAllDepts
                     ? t?.sysShowLess || 'Show Less'
-                    : `${t?.sysViewAll || 'View All'} (${EQUIPMENT_CATEGORIES.length})`}
+                    : `${t?.sysViewAll || 'View All'} (${categories.length})`}
                 </span>
                 {showAllDepts ? (
                   <ChevronUp className="w-3.5 h-3.5 shrink-0" />
@@ -540,6 +547,7 @@ export default function SystemsPage({
             const fallbackInfo = DEVICE_SPECS_CATALOG[sys.globalIdx] || {};
 
             const deviceSummary =
+              sys.simpleSummary ||
               sys.summary ||
               sys.description ||
               sys.desc ||

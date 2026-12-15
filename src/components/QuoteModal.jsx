@@ -1,172 +1,541 @@
-import React, { useState, useEffect } from 'react';
-import { X, CheckCircle2, FileText, Send } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  X,
+  CheckCircle2,
+  FileText,
+  Send,
+  User,
+  Building2,
+  Mail,
+  UploadCloud,
+  Paperclip,
+  Trash2,
+} from 'lucide-react';
 
-export default function QuoteModal({ isOpen, onClose, selectedProduct }) {
+const COUNTRY_CODES = [
+  { code: '+1', label: '+1 (US/CA)' },
+  { code: '+880', label: '+880 (BD)' },
+  { code: '+86', label: '+86 (CN)' },
+  { code: '+971', label: '+971 (UAE)' },
+  { code: '+966', label: '+966 (SA)' },
+  { code: '+91', label: '+91 (IN)' },
+  { code: '+44', label: '+44 (UK)' },
+  { code: '+62', label: '+62 (ID)' },
+  { code: '+60', label: '+60 (MY)' },
+  { code: '+65', label: '+65 (SG)' },
+  { code: '+7', label: '+7 (RU)' },
+  { code: '+33', label: '+33 (FR)' },
+  { code: '+49', label: '+49 (DE)' },
+  { code: '+20', label: '+20 (EG)' },
+  { code: '+234', label: '+234 (NG)' },
+  { code: '+254', label: '+254 (KE)' },
+];
+
+export default function QuoteModal({ isOpen, onClose, selectedProduct, t }) {
+  const safeT = t || {};
+  const fileInputRef = useRef(null);
+
   const [formData, setFormData] = useState({
     name: '',
     organization: '',
     email: '',
+    phoneCode: '+1',
     phone: '',
+    whatsappCode: '+1',
+    whatsapp: '',
+    sameAsPhone: false,
     interest: '',
+    certification: '',
     notes: '',
   });
+
+  const [attachedFiles, setAttachedFiles] = useState([]);
+  const [isDragging, setIsDragging] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     setFormData((prev) => ({
       ...prev,
-      interest: selectedProduct || 'Complete Product Catalog',
+      interest:
+        selectedProduct ||
+        safeT.modalDefaultInterest ||
+        'Complete Product Catalog & Price List',
     }));
+    setAttachedFiles([]);
     setSubmitted(false);
-  }, [selectedProduct, isOpen]);
+  }, [selectedProduct, isOpen, safeT.modalDefaultInterest]);
 
   if (!isOpen) return null;
 
+  const handlePhoneCodeChange = (newCode) => {
+    setFormData((prev) => ({
+      ...prev,
+      phoneCode: newCode,
+      whatsappCode: prev.sameAsPhone ? newCode : prev.whatsappCode,
+    }));
+  };
+
+  const handlePhoneChange = (newPhone) => {
+    setFormData((prev) => ({
+      ...prev,
+      phone: newPhone,
+      whatsapp: prev.sameAsPhone ? newPhone : prev.whatsapp,
+    }));
+  };
+
+  const handleSameAsPhoneToggle = (checked) => {
+    setFormData((prev) => ({
+      ...prev,
+      sameAsPhone: checked,
+      whatsappCode: checked ? prev.phoneCode : prev.whatsappCode,
+      whatsapp: checked ? prev.phone : prev.whatsapp,
+    }));
+  };
+
+  const addFiles = (fileList) => {
+    const incoming = Array.from(fileList || []);
+    if (!incoming.length) return;
+    setAttachedFiles((prev) => {
+      const existingNames = new Set(prev.map((f) => `${f.name}-${f.size}`));
+      const uniqueNew = incoming.filter(
+        (f) => !existingNames.has(`${f.name}-${f.size}`)
+      );
+      return [...prev, ...uniqueNew].slice(0, 5); // max 5 files
+    });
+  };
+
+  const removeFile = (index) => {
+    setAttachedFiles((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (e.dataTransfer?.files) {
+      addFiles(e.dataTransfer.files);
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    // Ready for future API / Database / EmailJS integration:
+    // const payload = { ...formData, files: attachedFiles };
     setSubmitted(true);
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden">
-        {/* Header */}
-        <div className="bg-[#0B192C] text-white px-6 py-4 flex items-center justify-between">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quote-modal-heading"
+      className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+    >
+      <div className="bg-white rounded-2xl max-w-2xl w-full border border-slate-300 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        {/* Top Modal Header */}
+        <div className="bg-[#0B192C] text-white px-5 sm:px-6 py-3.5 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-sky-400" />
-            <h3 className="text-sm font-bold">Request Product Catalog & Quote</h3>
+            <FileText className="w-4 h-4 text-sky-400 shrink-0" />
+            <h3 id="quote-modal-heading" className="text-sm font-extrabold">
+              {safeT.modalTitle || 'Request Product Catalog & Official Quote'}
+            </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-300 hover:text-white p-1"
+            aria-label="Close modal"
+            className="text-slate-300 hover:text-white p-1 rounded-lg transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="p-6">
+        {/* Scrollable Compact Body */}
+        <div className="p-5 sm:p-6 overflow-y-auto">
           {submitted ? (
             <div className="text-center py-6 space-y-3">
               <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
               <h4 className="text-lg font-extrabold text-[#0B192C]">
-                Request Received
+                {safeT.modalSuccessTitle || 'Inquiry & Catalog Request Received'}
               </h4>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Thank you, <strong>{formData.name}</strong>. Our medical equipment team will send the product brochure, certificate copies, and quotation for{' '}
-                <strong>{formData.interest}</strong> to <strong>{formData.email}</strong> shortly.
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-md mx-auto">
+                {safeT.modalSuccessMsg1 || 'Thank you,'}{' '}
+                <strong>{formData.name}</strong>.{' '}
+                {safeT.modalSuccessMsg2 ||
+                  'Our biomedical engineering & export team will send the product brochure, certificate copies, and quotation for'}{' '}
+                <strong>{formData.interest}</strong>{' '}
+                {safeT.modalSuccessMsg3 || 'to'} <strong>{formData.email}</strong>{' '}
+                {safeT.modalSuccessMsg4 || 'and WhatsApp'}{' '}
+                <strong>
+                  {formData.whatsappCode} {formData.whatsapp}
+                </strong>
+                .
               </p>
+
+              {attachedFiles.length > 0 && (
+                <p className="text-xs font-semibold text-blue-700">
+                  {attachedFiles.length}{' '}
+                  {safeT.modalFilesAttached || 'document(s) attached with your inquiry.'}
+                </p>
+              )}
+
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-4 bg-[#0B192C] text-white text-xs font-bold px-6 py-2.5 rounded-xl"
+                className="mt-4 bg-[#0B192C] hover:bg-blue-800 text-white text-xs font-bold px-6 py-2.5 rounded-xl transition"
               >
-                Close Window
+                {safeT.modalCloseBtn || 'Close Window'}
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
+            <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+              {/* SECTION 1: APPLICANT & INSTITUTION */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Equipment or Catalog Requested
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.interest}
-                  onChange={(e) =>
-                    setFormData({ ...formData, interest: e.target.value })
-                  }
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 bg-blue-50/50 font-semibold text-[#0B192C]"
-                />
-              </div>
+                <div className="flex items-center gap-2 pb-2 mb-2.5 border-b border-slate-200">
+                  <span className="w-5 h-5 rounded-full bg-blue-700 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                    1
+                  </span>
+                  <span className="text-xs font-extrabold text-[#0B192C]">
+                    {safeT.modalSec1Title || 'Contact & Institution Details'}
+                  </span>
+                </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Your Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Dr. / Mr. / Ms."
-                    value={formData.name}
-                    onChange={(e) =>
-                      setFormData({ ...formData, name: e.target.value })
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Hospital / Clinic Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Medical Center / Clinic"
-                    value={formData.organization}
-                    onChange={(e) =>
-                      setFormData({ ...formData, organization: e.target.value })
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200"
-                  />
-                </div>
-              </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">
+                      {safeT.modalFieldName || 'Your Name *'}
+                    </label>
+                    <div className="relative">
+                      <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        required
+                        placeholder={safeT.modalPlaceholderName || 'Dr. / Mr. / Ms.'}
+                        value={formData.name}
+                        onChange={(e) =>
+                          setFormData({ ...formData, name: e.target.value })
+                        }
+                        className="w-full pl-8 pr-3 py-2 rounded-lg border border-slate-300 focus:border-blue-600 focus:outline-none"
+                      />
+                    </div>
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Email Address *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="name@hospital.com"
-                    value={formData.email}
-                    onChange={(e) =>
-                      setFormData({ ...formData, email: e.target.value })
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Phone / WhatsApp *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="+880 / +86 ..."
-                    value={formData.phone}
-                    onChange={(e) =>
-                      setFormData({ ...formData, phone: e.target.value })
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200"
-                  />
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">
+                      {safeT.modalFieldOrg || 'Hospital / Clinic *'}
+                    </label>
+                    <div className="relative">
+                      <Building2 className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        required
+                        placeholder={
+                          safeT.modalPlaceholderOrg || 'Hospital / Company'
+                        }
+                        value={formData.organization}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            organization: e.target.value,
+                          })
+                        }
+                        className="w-full pl-8 pr-3 py-2 rounded-lg border border-slate-300 focus:border-blue-600 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">
+                      {safeT.modalFieldEmail || 'Email Address *'}
+                    </label>
+                    <div className="relative">
+                      <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="email"
+                        required
+                        placeholder={
+                          safeT.modalPlaceholderEmail || 'name@hospital.com'
+                        }
+                        value={formData.email}
+                        onChange={(e) =>
+                          setFormData({ ...formData, email: e.target.value })
+                        }
+                        className="w-full pl-8 pr-3 py-2 rounded-lg border border-slate-300 focus:border-blue-600 focus:outline-none"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
+              {/* SECTION 2: CONTACT NUMBERS WITH COUNTRY CODE */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Additional Note (Optional)
-                </label>
-                <textarea
-                  rows="2"
-                  placeholder="Quantity needed, preferred certification (EU MDR / US FDA / China NMPA)..."
-                  value={formData.notes}
-                  onChange={(e) =>
-                    setFormData({ ...formData, notes: e.target.value })
-                  }
-                  className="w-full px-3.5 py-2 rounded-lg border border-slate-200"
-                />
+                <div className="flex items-center gap-2 pb-2 mb-2.5 border-b border-slate-200">
+                  <span className="w-5 h-5 rounded-full bg-blue-700 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                    2
+                  </span>
+                  <span className="text-xs font-extrabold text-[#0B192C]">
+                    {safeT.modalSec2Title || 'Contact Numbers'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Primary Contact Number */}
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">
+                      {safeT.modalFieldPhone || 'Contact Number *'}
+                    </label>
+                    <div className="flex gap-1.5">
+                      <select
+                        aria-label="Contact country code"
+                        value={formData.phoneCode}
+                        onChange={(e) => handlePhoneCodeChange(e.target.value)}
+                        className="w-[108px] shrink-0 px-2 py-2 rounded-lg border border-slate-300 bg-slate-50 font-semibold text-[#0B192C] focus:border-blue-600 focus:outline-none"
+                      >
+                        {COUNTRY_CODES.map((c) => (
+                          <option key={`p-${c.code}`} value={c.code}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="tel"
+                        required
+                        placeholder={
+                          safeT.modalPlaceholderPhone || 'Phone number'
+                        }
+                        value={formData.phone}
+                        onChange={(e) => handlePhoneChange(e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-blue-600 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* WhatsApp Number */}
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">
+                      {safeT.modalFieldWhatsapp || 'WhatsApp Number *'}
+                    </label>
+                    <div className="flex gap-1.5">
+                      <select
+                        aria-label="WhatsApp country code"
+                        disabled={formData.sameAsPhone}
+                        value={formData.whatsappCode}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            whatsappCode: e.target.value,
+                          })
+                        }
+                        className="w-[108px] shrink-0 px-2 py-2 rounded-lg border border-slate-300 bg-slate-50 font-semibold text-[#0B192C] disabled:opacity-60 focus:border-blue-600 focus:outline-none"
+                      >
+                        {COUNTRY_CODES.map((c) => (
+                          <option key={`w-${c.code}`} value={c.code}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="tel"
+                        required
+                        disabled={formData.sameAsPhone}
+                        placeholder={
+                          safeT.modalPlaceholderWhatsapp || 'WhatsApp number'
+                        }
+                        value={formData.whatsapp}
+                        onChange={(e) =>
+                          setFormData({ ...formData, whatsapp: e.target.value })
+                        }
+                        className="w-full px-3 py-2 rounded-lg border border-slate-300 disabled:bg-slate-100 disabled:text-slate-500 focus:border-blue-600 focus:outline-none"
+                      />
+                    </div>
+
+                    <label className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={formData.sameAsPhone}
+                        onChange={(e) =>
+                          handleSameAsPhoneToggle(e.target.checked)
+                        }
+                        className="rounded border-slate-300 text-blue-700 focus:ring-blue-600"
+                      />
+                      <span>
+                        {safeT.modalSameAsPhone ||
+                          'WhatsApp number is the same as contact number'}
+                      </span>
+                    </label>
+                  </div>
+                </div>
               </div>
 
+              {/* SECTION 3: EQUIPMENT & QUOTATION INQUIRY */}
+              <div>
+                <div className="flex items-center gap-2 pb-2 mb-2.5 border-b border-slate-200">
+                  <span className="w-5 h-5 rounded-full bg-blue-700 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                    3
+                  </span>
+                  <span className="text-xs font-extrabold text-[#0B192C]">
+                    {safeT.modalSec3Title || 'Equipment & Quotation Inquiry'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                  <div className="sm:col-span-7">
+                    <label className="block font-bold text-slate-700 mb-1">
+                      {safeT.modalFieldInterest ||
+                        'Equipment or Catalog Requested *'}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.interest}
+                      onChange={(e) =>
+                        setFormData({ ...formData, interest: e.target.value })
+                      }
+                      className="w-full px-3 py-2 rounded-lg border border-blue-200 bg-blue-50/50 font-semibold text-[#0B192C] focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-5">
+                    <label className="block font-bold text-slate-700 mb-1">
+                      {safeT.modalFieldCert || 'Preferred Standard (Optional)'}
+                    </label>
+                    <select
+                      value={formData.certification}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          certification: e.target.value,
+                        })
+                      }
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold text-slate-800 focus:border-blue-600 focus:outline-none"
+                    >
+                      <option value="">
+                        {safeT.modalCertAny || 'Any Certified Standard'}
+                      </option>
+                      <option value="EU MDR">EU MDR (CE 2017/745)</option>
+                      <option value="US FDA">US FDA 510(k) / PMA</option>
+                      <option value="China NMPA">China NMPA</option>
+                      <option value="FSC / Tender">
+                        Legalized FSC / Tender Dossier
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="mt-2.5">
+                  <label className="block font-bold text-slate-700 mb-1">
+                    {safeT.modalFieldNotes || 'Specifications / Message (Optional)'}
+                  </label>
+                  <textarea
+                    rows="2"
+                    placeholder={
+                      safeT.modalPlaceholderNotes ||
+                      'Required quantity, destination port (CIF/FOB), or clinical specifications...'
+                    }
+                    value={formData.notes}
+                    onChange={(e) =>
+                      setFormData({ ...formData, notes: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* SECTION 4: FILE ATTACHMENT (BOQ / TENDER / FLOOR PLAN) */}
+              <div>
+                <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-200">
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-full bg-blue-700 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                      4
+                    </span>
+                    <span className="text-xs font-extrabold text-[#0B192C]">
+                      {safeT.modalSec4Title ||
+                        'Attach BOQ, Tender List or Floor Plan'}{' '}
+                      <span className="font-normal text-slate-500">
+                        ({safeT.modalOptional || 'optional'})
+                      </span>
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-semibold text-slate-500">
+                    PDF, DOCX, XLSX, JPG, PNG
+                  </span>
+                </div>
+
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={handleDrop}
+                  onClick={() => fileInputRef.current?.click()}
+                  className={`border-2 border-dashed rounded-xl px-4 py-3 text-center cursor-pointer transition ${
+                    isDragging
+                      ? 'border-blue-600 bg-blue-50'
+                      : 'border-slate-300 hover:border-blue-500 bg-slate-50/70'
+                  }`}
+                >
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png"
+                    onChange={(e) => addFiles(e.target.files)}
+                    className="hidden"
+                  />
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                      <UploadCloud className="w-4 h-4" />
+                    </div>
+                    <div className="text-[11px] text-slate-700">
+                      <strong className="text-[#0B192C]">
+                        {safeT.modalDropText || 'Drag and drop files here'}
+                      </strong>{' '}
+                      {safeT.modalOrText || 'or'}{' '}
+                      <span className="text-blue-700 font-bold underline">
+                        {safeT.modalBrowseText || 'browse from your device'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Attached Files List */}
+                {attachedFiles.length > 0 && (
+                  <ul className="mt-2 space-y-1">
+                    {attachedFiles.map((file, idx) => (
+                      <li
+                        key={`${file.name}-${idx}`}
+                        className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-blue-50/70 border border-blue-200 text-[11px] font-semibold text-[#0B192C]"
+                      >
+                        <span className="inline-flex items-center gap-1.5 truncate">
+                          <Paperclip className="w-3.5 h-3.5 text-blue-700 shrink-0" />
+                          <span className="truncate">{file.name}</span>
+                          <span className="text-[10px] text-slate-500 shrink-0">
+                            ({(file.size / 1024).toFixed(0)} KB)
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeFile(idx)}
+                          aria-label={`Remove ${file.name}`}
+                          className="text-slate-500 hover:text-red-600 p-0.5 shrink-0"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {/* SUBMIT BUTTON */}
               <button
                 type="submit"
-                className="w-full bg-blue-700 hover:bg-blue-800 text-white py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition"
+                className="w-full bg-blue-700 hover:bg-blue-800 text-white py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition shadow-xs"
               >
-                <Send className="w-3.5 h-3.5" /> Send Catalog & Quote Request
+                <Send className="w-3.5 h-3.5" />
+                <span>
+                  {safeT.modalSubmitBtn || 'Send Catalog & Quote Request'}
+                </span>
               </button>
             </form>
           )}

@@ -10,11 +10,7 @@ import {
   Truck,
   Wrench,
 } from 'lucide-react';
-import {
-  EQUIPMENT_CATEGORIES,
-  EXCLUSIVE_SYSTEMS,
-  USP_SUPPORT_STEPS,
-} from '../data/medtechData';
+import { getMedtechData } from '../data/medtechData';
 
 // Local device photos stored in /public/equipment/ matching EXCLUSIVE_SYSTEMS order (0 to 23)
 const EQUIPMENT_IMAGES = [
@@ -42,42 +38,6 @@ const EQUIPMENT_IMAGES = [
   '/equipment/physio-2.jpg',
   '/equipment/obgyn-1.jpg',
   '/equipment/obgyn-2.jpg',
-];
-
-const HERO_SLIDES = [
-  {
-    id: 1,
-    tag: 'SQUARE MEDTECH • CERTIFIED MEDICAL EQUIPMENT',
-    titleLine1: 'Globally Certified',
-    titleHighlight: 'Diagnostic & Imaging Systems.',
-    description:
-      'Supplying hospitals and diagnostic centers with EU MDR, US FDA, and China NMPA approved ultrasound, digital X-ray, and cardiology systems.',
-    image:
-      'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1920&q=85',
-    caption: 'Diagnostic Ultrasound, Digital X-Ray & Cardiology',
-  },
-  {
-    id: 2,
-    tag: 'OPERATING THEATER • ANESTHESIA & ICU',
-    titleLine1: 'Precision Surgical &',
-    titleHighlight: 'Critical Care Platforms.',
-    description:
-      'High-reliability electrosurgical generators, anesthesia workstations, and multiparameter ICU monitors backed by direct factory quality checks.',
-    image:
-      'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1920&q=85',
-    caption: 'Operating Theater, Anesthesia & Intensive Care',
-  },
-  {
-    id: 3,
-    tag: 'LABORATORY • STERILIZATION • OUTPATIENT CARE',
-    titleLine1: 'Automated Lab &',
-    titleHighlight: 'Clinical CSSD Equipment.',
-    description:
-      '5-part hematology analyzers, automated biochemistry systems, Class B autoclaves, and outpatient specialty units with on-site installation.',
-    image:
-      'https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=1920&q=85',
-    caption: 'Clinical Laboratory, Sterilization & Specialty Clinics',
-  },
 ];
 
 const STEP_GRAPHICS = [Building2, FileCheck2, Activity, Truck, Wrench];
@@ -182,6 +142,7 @@ export default function HomePage({
   onSelectRegTab,
   onSelectCategory,
   onOpenQuote,
+  lang = 'en',
   t,
 }) {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -190,8 +151,52 @@ export default function HomePage({
   const [activeStep, setActiveStep] = useState(0);
   const [isStepPaused, setIsStepPaused] = useState(false);
 
+  const { categories, systems, uspSteps } = getMedtechData(lang);
+
+  const HERO_SLIDES = [
+    {
+      id: 1,
+      tag: t?.heroSlide1Tag || 'SQUARE MEDTECH • CERTIFIED MEDICAL EQUIPMENT',
+      titleLine1: t?.heroSlide1Title1 || 'Globally Certified',
+      titleHighlight: t?.heroSlide1Highlight || 'Diagnostic & Imaging Systems.',
+      description:
+        t?.heroSlide1Desc ||
+        'Supplying hospitals and diagnostic centers with EU MDR, US FDA, and China NMPA approved ultrasound, digital X-ray, and cardiology systems.',
+      image:
+        'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1920&q=85',
+      caption:
+        t?.heroSlide1Caption || 'Diagnostic Ultrasound, Digital X-Ray & Cardiology',
+    },
+    {
+      id: 2,
+      tag: t?.heroSlide2Tag || 'OPERATING THEATER • ANESTHESIA & ICU',
+      titleLine1: t?.heroSlide2Title1 || 'Precision Surgical &',
+      titleHighlight: t?.heroSlide2Highlight || 'Critical Care Platforms.',
+      description:
+        t?.heroSlide2Desc ||
+        'High-reliability electrosurgical generators, anesthesia workstations, and multiparameter ICU monitors backed by direct factory quality checks.',
+      image:
+        'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1920&q=85',
+      caption:
+        t?.heroSlide2Caption || 'Operating Theater, Anesthesia & Intensive Care',
+    },
+    {
+      id: 3,
+      tag: t?.heroSlide3Tag || 'LABORATORY • STERILIZATION • OUTPATIENT CARE',
+      titleLine1: t?.heroSlide3Title1 || 'Automated Lab &',
+      titleHighlight: t?.heroSlide3Highlight || 'Clinical CSSD Equipment.',
+      description:
+        t?.heroSlide3Desc ||
+        '5-part hematology analyzers, automated biochemistry systems, Class B autoclaves, and outpatient specialty units with on-site installation.',
+      image:
+        'https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=1920&q=85',
+      caption:
+        t?.heroSlide3Caption || 'Clinical Laboratory, Sterilization & Specialty Clinics',
+    },
+  ];
+
   // Map every system to its exact local photo in /public/equipment/ before filtering featured items
-  const systemsWithLocalImages = EXCLUSIVE_SYSTEMS.map((item, globalIdx) => ({
+  const systemsWithLocalImages = systems.map((item, globalIdx) => ({
     ...item,
     localImage: EQUIPMENT_IMAGES[globalIdx] || item.image,
   }));
@@ -209,7 +214,7 @@ export default function HomePage({
       setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
     }, 4000);
     return () => clearInterval(heroTimer);
-  }, []);
+  }, [HERO_SLIDES.length]);
 
   // Featured systems stepped 1-card slide every 3.5s (1 enters from right, 1 exits left)
   useEffect(() => {
@@ -225,10 +230,10 @@ export default function HomePage({
   useEffect(() => {
     if (isStepPaused) return;
     const flowTimer = setInterval(() => {
-      setActiveStep((prev) => (prev + 1) % USP_SUPPORT_STEPS.length);
+      setActiveStep((prev) => (prev + 1) % uspSteps.length);
     }, 2500);
     return () => clearInterval(flowTimer);
-  }, [isStepPaused]);
+  }, [isStepPaused, uspSteps.length]);
 
   const handleNextFeatured = () => {
     setIsAnimating(true);
@@ -433,12 +438,12 @@ export default function HomePage({
               onClick={() => onSelectCategory('All')}
               className="text-xs font-bold text-blue-700 hover:text-blue-800 inline-flex items-center gap-1.5 shrink-0"
             >
-              {t?.viewAllSystems || 'View All Systems'} ({EXCLUSIVE_SYSTEMS.length}) <ArrowRight className="w-3.5 h-3.5" />
+              {t?.viewAllSystems || 'View All Systems'} ({systems.length}) <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {EQUIPMENT_CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
@@ -510,7 +515,7 @@ export default function HomePage({
                 onClick={() => onSelectCategory('All')}
                 className="bg-[#0B192C] hover:bg-blue-700 text-white text-xs font-bold px-5 h-10 rounded-lg transition inline-flex items-center gap-2 shadow-sm"
               >
-                {t?.viewAllSystems || 'View All Systems'} ({EXCLUSIVE_SYSTEMS.length}) <ArrowRight className="w-4 h-4" />
+                {t?.viewAllSystems || 'View All Systems'} ({systems.length}) <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -558,7 +563,7 @@ export default function HomePage({
 
                     <div className="p-5 flex-1 flex flex-col">
                       <span className="text-xs font-bold text-blue-700">
-                        {sys.category}
+                        {sys.categoryLabel || sys.category}
                       </span>
                       <h3 className="mt-1 text-[15px] font-bold text-[#0B192C] leading-snug">
                         {sys.name}
@@ -609,7 +614,7 @@ export default function HomePage({
 
             {/* Compact Interactive Step Indicator Pill */}
             <div className="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg self-start md:self-auto">
-              {USP_SUPPORT_STEPS.map((st, idx) => (
+              {uspSteps.map((st, idx) => (
                 <button
                   key={st.step}
                   type="button"
@@ -628,7 +633,7 @@ export default function HomePage({
 
           {/* Compact 5-Stage Sequential Pipeline with Directional Arrows */}
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-3 lg:gap-4 items-stretch">
-            {USP_SUPPORT_STEPS.map((item, index) => {
+            {uspSteps.map((item, index) => {
               const StepIcon = STEP_GRAPHICS[index] || ShieldCheck;
               const isActive = activeStep === index;
               const isCompleted = index < activeStep;
@@ -707,7 +712,7 @@ export default function HomePage({
                   </div>
 
                   {/* Directional Flow Arrow Between Cards (Desktop) */}
-                  {index < USP_SUPPORT_STEPS.length - 1 && (
+                  {index < uspSteps.length - 1 && (
                     <div
                       aria-hidden="true"
                       className="hidden lg:flex items-center justify-center -mx-2.5 z-10 pointer-events-none"

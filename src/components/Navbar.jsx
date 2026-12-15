@@ -1,8 +1,147 @@
 import React, { useState } from 'react';
 import { ChevronDown, Menu, X, ArrowRight, FileText, Globe } from 'lucide-react';
 import BrandLogo from './BrandLogo';
-import { EQUIPMENT_CATEGORIES, EXCLUSIVE_SYSTEMS } from '../data/medtechData';
+import { getMedtechData } from '../data/medtechData';
 import { LANGUAGES, TRANSLATIONS } from '../data/translations';
+
+const NAV_DROPDOWN_I18N = {
+  en: {
+    regHeader: 'International Medical Device Approvals',
+    compareAll: 'Compare All Standards',
+    sysHeader: 'Browse Certified Equipment by Clinical Department',
+    euBadge: 'EU 2017/745',
+    euTitle: 'EU MDR Certified',
+    euDesc: 'European Notified Body audited devices meeting strict clinical safety standards.',
+    fdaBadge: '21 CFR',
+    fdaTitle: 'US FDA Cleared / PMA',
+    fdaDesc: 'FDA 510(k) and Premarket Approved systems validated for clinical accuracy.',
+    nmpaBadge: 'GB/T & Lab Tested',
+    nmpaTitle: 'China NMPA Approved',
+    nmpaDesc: 'Accredited lab type-tested and clinically validated systems from Shenzhen.',
+    roaBadge: 'Export & FSC',
+    roaTitle: 'RoA & Import Readiness',
+    roaDesc: 'Legalized Free Sale Certificates (FSC) and turnkey hospital delivery documentation.',
+  },
+  bn: {
+    regHeader: 'আন্তর্জাতিক মেডিকেল ডিভাইস অনুমোদনসমূহ',
+    compareAll: 'সব স্ট্যান্ডার্ড তুলনা করুন',
+    sysHeader: 'ক্লিনিক্যাল বিভাগ অনুযায়ী সার্টিফাইড ইকুইপমেন্ট দেখুন',
+    euBadge: 'EU 2017/745',
+    euTitle: 'EU MDR সার্টিফাইড',
+    euDesc: 'কঠোর ক্লিনিক্যাল নিরাপত্তা মানদণ্ড পূরণকারী ইউরোপীয় নোটিফায়েড বডি অডিটকৃত ডিভাইস।',
+    fdaBadge: '21 CFR',
+    fdaTitle: 'US FDA ক্লিয়ার্ড / PMA',
+    fdaDesc: 'ক্লিনিক্যাল নির্ভুলতার জন্য বৈধকৃত FDA 510(k) এবং প্রিমার্কেট অনুমোদিত সিস্টেম।',
+    nmpaBadge: 'GB/T ও ল্যাব পরীক্ষিত',
+    nmpaTitle: 'China NMPA অনুমোদিত',
+    nmpaDesc: 'শেনজেন থেকে স্বীকৃত ল্যাবে টাইপ-টেস্টেড এবং ক্লিনিক্যালি যাচাইকৃত সিস্টেম।',
+    roaBadge: 'এক্সপোর্ট ও FSC',
+    roaTitle: 'RoA ও আমদানি প্রস্তুতি',
+    roaDesc: 'সত্যায়িত ফ্রি সেল সার্টিফিকেট (FSC) এবং টার্নকি হাসপাতাল ডেলিভারি ডকুমেন্টেশন।',
+  },
+  zh: {
+    regHeader: '国际医疗器械认证标准',
+    compareAll: '对比所有认证标准',
+    sysHeader: '按临床科室浏览认证医疗设备',
+    euBadge: 'EU 2017/745',
+    euTitle: '欧盟 EU MDR 认证',
+    euDesc: '经欧盟公告机构审核，符合严格临床安全标准的医疗器械。',
+    fdaBadge: '21 CFR',
+    fdaTitle: '美国 FDA 510(k) / PMA',
+    fdaDesc: '经过临床准确性验证的 FDA 510(k) 及上市前批准（PMA）系统。',
+    nmpaBadge: 'GB/T 实验室检测',
+    nmpaTitle: '中国 NMPA 认证',
+    nmpaDesc: '源自深圳，经权威实验室型式检验及临床验证的医疗系统。',
+    roaBadge: '出口与 FSC 认证',
+    roaTitle: 'RoA 进口准入支持',
+    roaDesc: '经认证的自由销售证明（FSC）及全套医院交钥匙清关文件。',
+  },
+  ar: {
+    regHeader: 'الاعتمادات الدولية للأجهزة الطبية',
+    compareAll: 'مقارنة جميع المعايير',
+    sysHeader: 'تصفح المعدات المعتمدة حسب القسم السريري',
+    euBadge: 'EU 2017/745',
+    euTitle: 'معتمد من EU MDR',
+    euDesc: 'أجهزة مدققة من الهيئات الأوروبية المبلغة وتلبي معايير السلامة السريرية الصارمة.',
+    fdaBadge: '21 CFR',
+    fdaTitle: 'مرخص من US FDA / PMA',
+    fdaDesc: 'أنظمة حاصلة على ترخيص FDA 510(k) ومعتمدة للدقة السريرية.',
+    nmpaBadge: 'GB/T ومختبر معتمد',
+    nmpaTitle: 'معتمد من China NMPA',
+    nmpaDesc: 'أنظمة من شنتشن مختبرة في مختبرات معتمدة ومجربة سريريًا.',
+    roaBadge: 'التصدير و FSC',
+    roaTitle: 'جاهزية RoA والاستيراد',
+    roaDesc: 'شهادات بيع حر مصدقة (FSC) ووثائق تسليم متكاملة للمستشفيات.',
+  },
+  ru: {
+    regHeader: 'Международные сертификации медизделий',
+    compareAll: 'Сравнить все стандарты',
+    sysHeader: 'Сертифицированное оборудование по клиническим отделениям',
+    euBadge: 'EU 2017/745',
+    euTitle: 'Сертификация EU MDR',
+    euDesc: 'Оборудование, проверенное нотифицированным органом ЕС по строгим стандартам безопасности.',
+    fdaBadge: '21 CFR',
+    fdaTitle: 'Одобрение US FDA / PMA',
+    fdaDesc: 'Системы с разрешением FDA 510(k) и PMA, подтвердившие клиническую точность.',
+    nmpaBadge: 'GB/T и лаб. тесты',
+    nmpaTitle: 'Одобрение China NMPA',
+    nmpaDesc: 'Системы из Шэньчжэня, прошедшие типовые лабораторные и клинические испытания.',
+    roaBadge: 'Экспорт и FSC',
+    roaTitle: 'Готовность к импорту (RoA)',
+    roaDesc: 'Легализованные сертификаты свободной продажи (FSC) и полный пакет документов для клиник.',
+  },
+  fr: {
+    regHeader: 'Homologations internationales de dispositifs médicaux',
+    compareAll: 'Comparer toutes les normes',
+    sysHeader: 'Parcourir les équipements certifiés par service clinique',
+    euBadge: 'EU 2017/745',
+    euTitle: 'Certifié EU MDR',
+    euDesc: 'Dispositifs audités par un organisme notifié européen répondant aux normes cliniques strictes.',
+    fdaBadge: '21 CFR',
+    fdaTitle: 'Homologué US FDA / PMA',
+    fdaDesc: 'Systèmes autorisés FDA 510(k) et PMA validés pour leur précision clinique.',
+    nmpaBadge: 'GB/T & Testé en labo',
+    nmpaTitle: 'Approuvé China NMPA',
+    nmpaDesc: 'Systèmes de Shenzhen testés en laboratoire accrédité et validés cliniquement.',
+    roaBadge: 'Export & FSC',
+    roaTitle: 'Préparation RoA & Import',
+    roaDesc: 'Certificats de libre vente (FSC) légalisés et documentation clé en main pour hôpitaux.',
+  },
+  es: {
+    regHeader: 'Aprobaciones internacionales de dispositivos médicos',
+    compareAll: 'Comparar todos los estándares',
+    sysHeader: 'Explorar equipos certificados por departamento clínico',
+    euBadge: 'EU 2017/745',
+    euTitle: 'Certificado EU MDR',
+    euDesc: 'Dispositivos auditados por organismo notificado europeo bajo estrictas normas clínicas.',
+    fdaBadge: '21 CFR',
+    fdaTitle: 'Autorizado US FDA / PMA',
+    fdaDesc: 'Sistemas con autorización FDA 510(k) y PMA validados en precisión clínica.',
+    nmpaBadge: 'GB/T y lab. acreditado',
+    nmpaTitle: 'Aprobado China NMPA',
+    nmpaDesc: 'Sistemas de Shenzhen probados en laboratorio acreditado y validados clínicamente.',
+    roaBadge: 'Exportación y FSC',
+    roaTitle: 'Preparación RoA e Importación',
+    roaDesc: 'Certificados de libre venta (FSC) legalizados y documentación llave en mano.',
+  },
+  de: {
+    regHeader: 'Internationale Medizinprodukte-Zulassungen',
+    compareAll: 'Alle Standards vergleichen',
+    sysHeader: 'Zertifizierte Medizintechnik nach Fachabteilung durchsuchen',
+    euBadge: 'EU 2017/745',
+    euTitle: 'EU MDR-zertifiziert',
+    euDesc: 'Von Benannten Stellen geprüfte Geräte nach strengen europäischen Sicherheitsstandards.',
+    fdaBadge: '21 CFR',
+    fdaTitle: 'US FDA 510(k) / PMA',
+    fdaDesc: 'FDA-zugelassene Systeme mit validierter klinischer Mess- und Diagnosegenauigkeit.',
+    nmpaBadge: 'GB/T & Laborgeprüft',
+    nmpaTitle: 'China NMPA-zugelassen',
+    nmpaDesc: 'In akkreditierten Laboren typgeprüfte und klinisch validierte Systeme aus Shenzhen.',
+    roaBadge: 'Export & FSC',
+    roaTitle: 'RoA & Importbereitschaft',
+    roaDesc: 'Legalisierte Freiverkaufszertifikate (FSC) und schlüsselfertige Klinikdokumentation.',
+  },
+};
 
 export default function Navbar({
   currentPage,
@@ -10,7 +149,7 @@ export default function Navbar({
   onSelectRegTab,
   onSelectCategory,
   onOpenQuote,
-  lang,
+  lang = 'en',
   setLang,
   t,
 }) {
@@ -18,6 +157,8 @@ export default function Navbar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const safeT = t || TRANSLATIONS.en;
+  const dropT = NAV_DROPDOWN_I18N[lang] || NAV_DROPDOWN_I18N.en;
+  const { categories, systems } = getMedtechData(lang);
 
   const handleNav = (pageId) => {
     setActiveDropdown(null);
@@ -210,14 +351,15 @@ export default function Navbar({
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between pb-3 mb-5 border-b border-slate-200">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                International Medical Device Approvals
+                {safeT.navRegDropdownHeader || dropT.regHeader}
               </span>
               <button
                 type="button"
                 onClick={() => handleNav('regulatory')}
                 className="text-xs font-bold text-blue-700 hover:underline flex items-center gap-1"
               >
-                Compare All Standards <ArrowRight className="w-3.5 h-3.5" />
+                {safeT.navCompareStandards || dropT.compareAll}{' '}
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
@@ -231,13 +373,13 @@ export default function Navbar({
                 className="text-left p-5 rounded-xl bg-blue-50/70 hover:bg-blue-100/70 border border-blue-200 transition group"
               >
                 <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-700 text-white">
-                  EU 2017/745
+                  {dropT.euBadge}
                 </span>
                 <h4 className="mt-2.5 text-base font-bold text-[#0B192C] group-hover:text-blue-700">
-                  EU MDR Certified
+                  {safeT.navRegEuTitle || dropT.euTitle}
                 </h4>
                 <p className="mt-1.5 text-xs text-slate-700 leading-relaxed">
-                  European Notified Body audited devices meeting strict clinical safety standards.
+                  {safeT.navRegEuDesc || dropT.euDesc}
                 </p>
               </button>
 
@@ -250,13 +392,13 @@ export default function Navbar({
                 className="text-left p-5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 transition group"
               >
                 <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#0B192C] text-white">
-                  21 CFR
+                  {dropT.fdaBadge}
                 </span>
                 <h4 className="mt-2.5 text-base font-bold text-[#0B192C] group-hover:text-blue-700">
-                  US FDA Cleared / PMA
+                  {safeT.navRegFdaTitle || dropT.fdaTitle}
                 </h4>
                 <p className="mt-1.5 text-xs text-slate-700 leading-relaxed">
-                  FDA 510(k) and Premarket Approved systems validated for clinical accuracy.
+                  {safeT.navRegFdaDesc || dropT.fdaDesc}
                 </p>
               </button>
 
@@ -269,13 +411,13 @@ export default function Navbar({
                 className="text-left p-5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 transition group"
               >
                 <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-700 text-white">
-                  GB/T &amp; Lab Tested
+                  {dropT.nmpaBadge}
                 </span>
                 <h4 className="mt-2.5 text-base font-bold text-[#0B192C] group-hover:text-blue-700">
-                  China NMPA Approved
+                  {safeT.navRegNmpaTitle || dropT.nmpaTitle}
                 </h4>
                 <p className="mt-1.5 text-xs text-slate-700 leading-relaxed">
-                  Accredited lab type-tested and clinically validated systems from Shenzhen.
+                  {safeT.navRegNmpaDesc || dropT.nmpaDesc}
                 </p>
               </button>
 
@@ -288,13 +430,13 @@ export default function Navbar({
                 className="text-left p-5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 transition group"
               >
                 <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-700 text-white">
-                  Export &amp; FSC
+                  {dropT.roaBadge}
                 </span>
                 <h4 className="mt-2.5 text-base font-bold text-[#0B192C] group-hover:text-blue-700">
-                  RoA &amp; Import Readiness
+                  {safeT.navRegRoaTitle || dropT.roaTitle}
                 </h4>
                 <p className="mt-1.5 text-xs text-slate-700 leading-relaxed">
-                  Legalized Free Sale Certificates (FSC) and turnkey hospital delivery documentation.
+                  {safeT.navRegRoaDesc || dropT.roaDesc}
                 </p>
               </button>
             </div>
@@ -312,7 +454,7 @@ export default function Navbar({
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between pb-3 mb-5 border-b border-slate-200">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                Browse Certified Equipment by Clinical Department
+                {safeT.navSysDropdownHeader || dropT.sysHeader}
               </span>
               <button
                 type="button"
@@ -322,12 +464,13 @@ export default function Navbar({
                 }}
                 className="text-xs font-bold text-blue-700 hover:underline flex items-center gap-1"
               >
-                {safeT.viewAllSystems} ({EXCLUSIVE_SYSTEMS.length}) <ArrowRight className="w-3.5 h-3.5" />
+                {safeT.viewAllSystems} ({systems.length}){' '}
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
             <div className="grid grid-cols-4 gap-3.5">
-              {EQUIPMENT_CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"

@@ -6,32 +6,36 @@ import {
   Building2,
   ShieldCheck,
 } from 'lucide-react';
-import { REGULATORY_FRAMEWORKS, EXCLUSIVE_SYSTEMS } from '../data/medtechData';
+import { getMedtechData } from '../data/medtechData';
 
 export default function RegulatoryPage({
   selectedReg,
   setSelectedReg,
   onNavigate,
   onOpenQuote,
+  lang = 'en',
   t,
 }) {
+  const { regulatory, systems } = getMedtechData(lang);
   const activeFramework =
-    REGULATORY_FRAMEWORKS.find((f) => f.id === selectedReg) || REGULATORY_FRAMEWORKS[0];
+    regulatory.find((f) => f.id === selectedReg) || regulatory[0];
 
   // Match systems carrying this certification
-  const matchedSystems = EXCLUSIVE_SYSTEMS.filter((sys) => {
-    if (activeFramework.id === 'EU_MDR') return sys.certifications.includes('EU MDR');
-    if (activeFramework.id === 'US_FDA') return sys.certifications.includes('US FDA');
-    if (activeFramework.id === 'CHINA_NMPA') return sys.certifications.includes('China NMPA');
-    return true;
-  }).slice(0, 6);
+  const matchedSystems = systems
+    .filter((sys) => {
+      if (activeFramework.id === 'EU_MDR') return sys.certifications.includes('EU MDR');
+      if (activeFramework.id === 'US_FDA') return sys.certifications.includes('US FDA');
+      if (activeFramework.id === 'CHINA_NMPA') return sys.certifications.includes('China NMPA');
+      return true;
+    })
+    .slice(0, 6);
 
   return (
     <div className="bg-slate-50">
       {/* Top Banner */}
       <section className="relative bg-[#071120] text-white overflow-hidden border-b border-slate-200">
         <img
-          src="[https://images.unsplash.com/photo-1538108149393-fbbd81895907?auto=format&fit=crop&w=1920&q=80](https://images.unsplash.com/photo-1538108149393-fbbd81895907?auto=format&fit=crop&w=1920&q=80)"
+          src="https://images.unsplash.com/photo-1538108149393-fbbd81895907?auto=format&fit=crop&w=1920&q=80"
           alt="International Regulatory Standards"
           className="absolute inset-0 w-full h-full object-cover opacity-35"
         />
@@ -39,18 +43,19 @@ export default function RegulatoryPage({
 
         <div className="relative max-w-7xl mx-auto px-6 py-14">
           <span className="text-xs font-bold uppercase tracking-widest text-sky-400">
-            {t.regPageTag}
+            {t?.regPageTag || 'Global Regulatory Standards'}
           </span>
           <h1 className="mt-2 text-3xl sm:text-5xl font-extrabold max-w-3xl">
-            {t.regPageTitle}
+            {t?.regPageTitle || 'International Medical Device Compliance & Quality Assurance'}
           </h1>
           <p className="mt-3 text-sm sm:text-base text-slate-200 max-w-2xl leading-relaxed">
-            {t.regPageSub}
+            {t?.regPageSub ||
+              'How Great Square verifies EU MDR, US FDA, China NMPA, and export import documentation for hospitals, doctors, and healthcare tenders.'}
           </p>
 
           {/* 4 Authority Tabs */}
           <div className="mt-7 flex flex-wrap gap-2.5">
-            {REGULATORY_FRAMEWORKS.map((fw) => (
+            {regulatory.map((fw) => (
               <button
                 key={fw.id}
                 type="button"
@@ -83,7 +88,7 @@ export default function RegulatoryPage({
                 </h2>
               </div>
               <span className="px-3.5 py-1.5 rounded-lg bg-slate-100 text-[#0B192C] text-xs font-bold">
-                Verified by Square Advisory QA/RA
+                {t?.regVerifiedBadge || 'Verified by Square Advisory QA/RA'}
               </span>
             </div>
 
@@ -93,7 +98,7 @@ export default function RegulatoryPage({
               <div className="p-6 rounded-2xl bg-blue-50/80 border-l-4 border-l-blue-700 border border-blue-200">
                 <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-blue-700 text-white text-xs font-bold">
                   <Stethoscope className="w-3.5 h-3.5" />
-                  {t.forDoctorsTitle}
+                  {t?.forDoctorsTitle || 'For Practicing Doctors & Clinicians'}
                 </div>
                 <p className="mt-3.5 text-sm text-slate-800 leading-relaxed">
                   {activeFramework.forDoctors}
@@ -104,7 +109,7 @@ export default function RegulatoryPage({
               <div className="p-6 rounded-2xl bg-emerald-50/70 border-l-4 border-l-emerald-700 border border-emerald-200">
                 <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-700 text-white text-xs font-bold">
                   <Building2 className="w-3.5 h-3.5" />
-                  {t.forOwnersTitle}
+                  {t?.forOwnersTitle || 'For Hospital Owners & Procurement'}
                 </div>
                 <p className="mt-3.5 text-sm text-slate-800 leading-relaxed">
                   {activeFramework.forOwners}
@@ -116,7 +121,7 @@ export default function RegulatoryPage({
             <div className="mt-7 p-6 rounded-2xl bg-slate-50 border border-slate-200">
               <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#0B192C] mb-4">
                 <ShieldCheck className="w-4 h-4 text-blue-700" />
-                {t.coreStandardsTitle} ({activeFramework.code})
+                {t?.coreStandardsTitle || 'Core Standards & Quality Checks'} ({activeFramework.code})
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {activeFramework.checklist.map((pt, idx) => (
@@ -136,7 +141,7 @@ export default function RegulatoryPage({
             {/* 4-Step Approval Pathway */}
             <div className="mt-8 pt-7 border-t border-slate-100">
               <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">
-                {activeFramework.code} Verification Steps
+                {activeFramework.code} {t?.regStepsSuffix || 'Verification Steps'}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {activeFramework.steps.map((st) => (
@@ -145,7 +150,7 @@ export default function RegulatoryPage({
                     className="p-4 rounded-xl border border-slate-200 bg-white"
                   >
                     <span className="text-xs font-extrabold text-blue-700">
-                      STEP {st.step}
+                      {t?.regStepLabel || 'STEP'} {st.step}
                     </span>
                     <h4 className="mt-1 text-sm font-bold text-[#0B192C]">
                       {st.label}
@@ -164,10 +169,10 @@ export default function RegulatoryPage({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
                 <span className="text-xs font-bold uppercase text-blue-700">
-                  Certified Equipment Overview
+                  {t?.regCertOverview || 'Certified Equipment Overview'}
                 </span>
                 <h3 className="mt-1 text-xl font-extrabold text-[#0B192C]">
-                  Sample Systems Qualified Under {activeFramework.code}
+                  {t?.regSampleQualified || 'Sample Systems Qualified Under'} {activeFramework.code}
                 </h3>
               </div>
               <button
@@ -175,7 +180,7 @@ export default function RegulatoryPage({
                 onClick={() => onNavigate('systems')}
                 className="text-xs font-bold text-blue-700 hover:underline inline-flex items-center gap-1"
               >
-                {t.viewAllSystems} <ArrowRight className="w-3.5 h-3.5" />
+                {t?.viewAllSystems || 'View All Systems'} <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
@@ -183,18 +188,18 @@ export default function RegulatoryPage({
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 bg-slate-50">
-                    <th className="py-3.5 px-4">Medical Equipment</th>
-                    <th className="py-3.5 px-4">Clinical Category</th>
-                    <th className="py-3.5 px-4">Classification</th>
-                    <th className="py-3.5 px-4">Certificates</th>
-                    <th className="py-3.5 px-4 text-right">Inquiry</th>
+                    <th className="py-3.5 px-4">{t?.regColEquip || 'Medical Equipment'}</th>
+                    <th className="py-3.5 px-4">{t?.regColCat || 'Clinical Category'}</th>
+                    <th className="py-3.5 px-4">{t?.regColClass || 'Classification'}</th>
+                    <th className="py-3.5 px-4">{t?.regColCert || 'Certificates'}</th>
+                    <th className="py-3.5 px-4 text-right">{t?.regColInq || 'Inquiry'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {matchedSystems.map((sys) => (
                     <tr key={sys.id} className="hover:bg-slate-50 transition">
                       <td className="py-4 px-4 font-bold text-[#0B192C]">{sys.name}</td>
-                      <td className="py-4 px-4 text-slate-600">{sys.category}</td>
+                      <td className="py-4 px-4 text-slate-600">{sys.categoryLabel || sys.category}</td>
                       <td className="py-4 px-4">
                         <span className="text-xs font-bold px-2.5 py-0.5 rounded bg-slate-100 text-[#0B192C]">
                           {sys.classTier}
@@ -211,7 +216,7 @@ export default function RegulatoryPage({
                           }
                           className="text-xs font-bold text-blue-700 hover:underline"
                         >
-                          {t.getQuoteSpecs} →
+                          {t?.getQuoteSpecs || 'Get Quote & Specs'} →
                         </button>
                       </td>
                     </tr>

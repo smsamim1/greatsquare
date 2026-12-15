@@ -48,7 +48,6 @@ export default function App() {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
   const activeLangObj = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
 
-  // Sync URL hash for shareable SEO-friendly navigation & browser back/forward buttons
   useEffect(() => {
     const syncFromHash = () => {
       const hash = window.location.hash.replace('#/', '');
@@ -61,7 +60,6 @@ export default function App() {
     return () => window.removeEventListener('hashchange', syncFromHash);
   }, []);
 
-  // Update <title>, <meta name="description">, and <html lang> dynamically per page
   useEffect(() => {
     const meta = SEO_METADATA[currentPage] || SEO_METADATA.home;
     document.title = meta.title;
@@ -93,14 +91,14 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleOpenQuote = (productName = 'Complete Product Catalog') => {
+  const handleOpenQuote = (productName = 'Complete Product Catalog & Price List') => {
     setSelectedProduct(productName);
     setQuoteModalOpen(true);
   };
 
   return (
     <div
-      dir={activeLangObj.dir}
+      dir={activeLangObj.dir || 'ltr'}
       className="min-h-screen flex flex-col bg-slate-50 text-slate-900"
     >
       <Navbar
@@ -121,6 +119,7 @@ export default function App() {
             onSelectRegTab={handleSelectRegTab}
             onSelectCategory={handleSelectCategory}
             onOpenQuote={handleOpenQuote}
+            lang={lang}
             t={t}
           />
         )}
@@ -128,6 +127,7 @@ export default function App() {
           <AboutPage
             onNavigate={handleNavigate}
             onOpenQuote={handleOpenQuote}
+            lang={lang}
             t={t}
           />
         )}
@@ -137,6 +137,7 @@ export default function App() {
             setSelectedReg={setSelectedReg}
             onNavigate={handleNavigate}
             onOpenQuote={handleOpenQuote}
+            lang={lang}
             t={t}
           />
         )}
@@ -144,25 +145,28 @@ export default function App() {
           <ClassificationPage
             onNavigate={handleNavigate}
             onOpenQuote={handleOpenQuote}
+            lang={lang}
             t={t}
           />
         )}
         {currentPage === 'systems' && (
           <SystemsPage
             selectedCategory={selectedCategory}
-            setSelectedCategory={setSelectedCategory}
+            onSelectCategory={setSelectedCategory}
             onOpenQuote={handleOpenQuote}
+            lang={lang}
             t={t}
           />
         )}
       </main>
 
-      <Footer />
+      <Footer t={t} />
 
       <QuoteModal
         isOpen={quoteModalOpen}
         onClose={() => setQuoteModalOpen(false)}
         selectedProduct={selectedProduct}
+        t={t}
       />
     </div>
   );
