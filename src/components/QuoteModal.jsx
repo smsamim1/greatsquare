@@ -12,23 +12,88 @@ import {
   Trash2,
 } from 'lucide-react';
 
-const COUNTRY_CODES = [
-  { code: '+1', label: '+1 (US/CA)' },
-  { code: '+880', label: '+880 (BD)' },
-  { code: '+86', label: '+86 (CN)' },
-  { code: '+971', label: '+971 (UAE)' },
-  { code: '+966', label: '+966 (SA)' },
-  { code: '+91', label: '+91 (IN)' },
-  { code: '+44', label: '+44 (UK)' },
-  { code: '+62', label: '+62 (ID)' },
-  { code: '+60', label: '+60 (MY)' },
-  { code: '+65', label: '+65 (SG)' },
-  { code: '+7', label: '+7 (RU)' },
-  { code: '+33', label: '+33 (FR)' },
-  { code: '+49', label: '+49 (DE)' },
-  { code: '+20', label: '+20 (EG)' },
-  { code: '+234', label: '+234 (NG)' },
-  { code: '+254', label: '+254 (KE)' },
+export const COUNTRY_CODES = [
+  // Priority / Most Common Markets
+  { code: '+880', label: '+880 (BD - Bangladesh)' },
+  { code: '+86', label: '+86 (CN - China)' },
+  { code: '+91', label: '+91 (IN - India)' },
+  { code: '+971', label: '+971 (AE - UAE)' },
+  { code: '+966', label: '+966 (SA - Saudi Arabia)' },
+  { code: '+1', label: '+1 (US/CA - USA / Canada)' },
+  { code: '+44', label: '+44 (GB - United Kingdom)' },
+
+  // South & Southeast Asia
+  { code: '+92', label: '+92 (PK - Pakistan)' },
+  { code: '+977', label: '+977 (NP - Nepal)' },
+  { code: '+94', label: '+94 (LK - Sri Lanka)' },
+  { code: '+975', label: '+975 (BT - Bhutan)' },
+  { code: '+960', label: '+960 (MV - Maldives)' },
+  { code: '+93', label: '+93 (AF - Afghanistan)' },
+  { code: '+62', label: '+62 (ID - Indonesia)' },
+  { code: '+60', label: '+60 (MY - Malaysia)' },
+  { code: '+65', label: '+65 (SG - Singapore)' },
+  { code: '+66', label: '+66 (TH - Thailand)' },
+  { code: '+84', label: '+84 (VN - Vietnam)' },
+  { code: '+63', label: '+63 (PH - Philippines)' },
+  { code: '+95', label: '+95 (MM - Myanmar)' },
+  { code: '+855', label: '+855 (KH - Cambodia)' },
+  { code: '+856', label: '+856 (LA - Laos)' },
+  { code: '+673', label: '+673 (BN - Brunei)' },
+
+  // East & Central Asia
+  { code: '+81', label: '+81 (JP - Japan)' },
+  { code: '+82', label: '+82 (KR - South Korea)' },
+  { code: '+852', label: '+852 (HK - Hong Kong)' },
+  { code: '+853', label: '+853 (MO - Macau)' },
+  { code: '+886', label: '+886 (TW - Taiwan)' },
+  { code: '+976', label: '+976 (MN - Mongolia)' },
+  { code: '+7', label: '+7 (KZ/RU - Kazakhstan / Russia)' },
+  { code: '+998', label: '+998 (UZ - Uzbekistan)' },
+  { code: '+996', label: '+996 (KG - Kyrgyzstan)' },
+  { code: '+992', label: '+992 (TJ - Tajikistan)' },
+  { code: '+994', label: '+994 (AZ - Azerbaijan)' },
+
+  // Middle East
+  { code: '+974', label: '+974 (QA - Qatar)' },
+  { code: '+965', label: '+965 (KW - Kuwait)' },
+  { code: '+968', label: '+968 (OM - Oman)' },
+  { code: '+973', label: '+973 (BH - Bahrain)' },
+  { code: '+962', label: '+962 (JO - Jordan)' },
+  { code: '+964', label: '+964 (IQ - Iraq)' },
+  { code: '+98', label: '+98 (IR - Iran)' },
+  { code: '+961', label: '+961 (LB - Lebanon)' },
+  { code: '+90', label: '+90 (TR - Turkey)' },
+
+  // Europe
+  { code: '+49', label: '+49 (DE - Germany)' },
+  { code: '+33', label: '+33 (FR - France)' },
+  { code: '+39', label: '+39 (IT - Italy)' },
+  { code: '+34', label: '+34 (ES - Spain)' },
+  { code: '+31', label: '+31 (NL - Netherlands)' },
+  { code: '+41', label: '+41 (CH - Switzerland)' },
+  { code: '+46', label: '+46 (SE - Sweden)' },
+  { code: '+47', label: '+47 (NO - Norway)' },
+  { code: '+48', label: '+48 (PL - Poland)' },
+  { code: '+32', label: '+32 (BE - Belgium)' },
+  { code: '+43', label: '+43 (AT - Austria)' },
+  { code: '+351', label: '+351 (PT - Portugal)' },
+  { code: '+30', label: '+30 (GR - Greece)' },
+
+  // Africa
+  { code: '+20', label: '+20 (EG - Egypt)' },
+  { code: '+234', label: '+234 (NG - Nigeria)' },
+  { code: '+27', label: '+27 (ZA - South Africa)' },
+  { code: '+254', label: '+254 (KE - Kenya)' },
+  { code: '+212', label: '+212 (MA - Morocco)' },
+  { code: '+233', label: '+233 (GH - Ghana)' },
+  { code: '+251', label: '+251 (ET - Ethiopia)' },
+
+  // Americas & Oceania
+  { code: '+55', label: '+55 (BR - Brazil)' },
+  { code: '+52', label: '+52 (MX - Mexico)' },
+  { code: '+54', label: '+54 (AR - Argentina)' },
+  { code: '+61', label: '+61 (AU - Australia)' },
+  { code: '+64', label: '+64 (NZ - New Zealand)' },
 ];
 
 export default function QuoteModal({ isOpen, onClose, selectedProduct, t }) {
