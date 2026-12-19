@@ -651,7 +651,7 @@ export const SQUARE_DIVISIONS = [
     tag: 'Certified Medical Equipment',
     summary:
       'Direct manufacturer sourcing and supply of EU MDR, US FDA, and China NMPA certified hospital and diagnostic equipment.',
-    url: 'www.greatsquare.com',
+    url: 'www.greatsquaremed.com',
     isCurrent: true,
   },
   {

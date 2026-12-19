@@ -3,7 +3,7 @@ import { Phone, Mail, MapPin, Globe, ArrowUpRight } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 
 const GROUP_WEBSITES = [
-  { label: 'www.greatsquare.com', url: 'https://www.greatsquare.com', current: true },
+  { label: 'www.greatsquaremed.com', url: 'https://www.greatsquaremed.com', current: true },
   { label: 'www.squaremedtech.com', url: 'https://www.squaremedtech.com', current: false },
   { label: 'www.squaremedtrust.com', url: 'https://www.squaremedtrust.com', current: false },
   { label: 'www.squareadvisory.org', url: 'https://www.squareadvisory.org', current: false },
@@ -55,17 +55,17 @@ export default function Footer({ t }) {
                   href="tel:+8619811976744"
                   className="font-bold hover:text-sky-300 transition"
                 >
-                  (+86) 198 1197 6744
+                  (+86) 195 1273 6464
                 </a>
               </li>
 
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-sky-400 shrink-0" />
                 <a
-                  href="mailto:product@squaremedtech.com"
+                  href="mailto:info@squaremedtech.com"
                   className="font-bold hover:text-sky-300 transition"
                 >
-                  product@squaremedtech.com
+                  info@squaremedtech.com
                 </a>
               </li>
 
@@ -141,7 +141,7 @@ export default function Footer({ t }) {
             className="font-bold text-sky-400 hover:underline"
           >
             {safeT.whatsappSupport ||
-              'Direct WhatsApp Support ((+86) 198 1197 6744)'}
+              'Direct WhatsApp Support ((+86) 195 1273 6464)'}
           </a>
         </div>
       </div>

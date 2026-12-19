@@ -175,7 +175,7 @@ export const TRANSLATIONS = {
     thisWebsiteBadge: 'This Website',
     copyrightText:
       'Great Square — Square Medical Technology (Shenzhen) Co., Ltd. All Rights Reserved.',
-    whatsappSupport: 'Direct WhatsApp Support ((+86) 198 1197 6744)',
+    whatsappSupport: 'Direct WhatsApp Support ((+86) 195 1273 6464)',
 
     // Quote Modal
     modalTitle: 'Request Product Catalog & Official Quote',
@@ -373,7 +373,7 @@ export const TRANSLATIONS = {
     thisWebsiteBadge: 'এই ওয়েবসাইট',
     copyrightText:
       'গ্রেট স্কয়ার — স্কয়ার মেডিকেল টেকনোলজি (শেনজেন) কোং লিমিটেড। সর্বস্বত্ব সংরক্ষিত।',
-    whatsappSupport: 'সরাসরি হোয়াটসঅ্যাপ সাপোর্ট ((+86) 198 1197 6744)',
+    whatsappSupport: 'সরাসরি হোয়াটসঅ্যাপ সাপোর্ট ((+86) 195 1273 6464)',
 
     modalTitle: 'প্রোডাক্ট ক্যাটালগ ও অফিশিয়াল কোটেশন অনুরোধ',
     modalDefaultInterest: 'সম্পূর্ণ প্রোডাক্ট ক্যাটালগ ও মূল্য তালিকা',
@@ -570,7 +570,7 @@ export const TRANSLATIONS = {
     thisWebsiteBadge: '当前网站',
     copyrightText:
       'Great Square — 深圳四方医疗科技有限公司（Square Medical Technology (Shenzhen) Co., Ltd）版权所有。',
-    whatsappSupport: 'WhatsApp 专线支持 ((+86) 198 1197 6744)',
+    whatsappSupport: 'WhatsApp 专线支持 ((+86) 195 1273 6464)',
 
     modalTitle: '索取产品目录与正式报价单',
     modalDefaultInterest: '完整医疗设备产品目录与价格表',
@@ -767,7 +767,7 @@ export const TRANSLATIONS = {
     thisWebsiteBadge: 'هذا الموقع',
     copyrightText:
       'Great Square — شركة سكوير للتكنولوجيا الطبية (شنتشن) المحدودة. جميع الحقوق محفوظة.',
-    whatsappSupport: 'دعم واتساب المباشر ((+86) 198 1197 6744)',
+    whatsappSupport: 'دعم واتساب المباشر ((+86) 195 1273 6464)',
 
     modalTitle: 'طلب كتالوج المنتجات وعرض السعر الرسمي',
     modalDefaultInterest: 'كتالوج المنتجات الكامل وقائمة الأسعار',
@@ -964,7 +964,7 @@ export const TRANSLATIONS = {
     thisWebsiteBadge: 'Ce Site Web',
     copyrightText:
       'Great Square — Square Medical Technology (Shenzhen) Co., Ltd. Tous droits réservés.',
-    whatsappSupport: 'Support WhatsApp Direct ((+86) 198 1197 6744)',
+    whatsappSupport: 'Support WhatsApp Direct ((+86) 195 1273 6464)',
 
     modalTitle: 'Demander le Catalogue & un Devis Officiel',
     modalDefaultInterest: 'Catalogue Complet des Produits & Tarifs',
@@ -1161,7 +1161,7 @@ export const TRANSLATIONS = {
     thisWebsiteBadge: 'यह वेबसाइट',
     copyrightText:
       'Great Square — स्क्वायर मेडिकल टेक्नोलॉजी (शेन्ज़ेन) कं, लिमिटेड। सर्वाधिकार सुरक्षित।',
-    whatsappSupport: 'डायरेक्ट व्हाट्सएप सपोर्ट ((+86) 198 1197 6744)',
+    whatsappSupport: 'डायरेक्ट व्हाट्सएप सपोर्ट ((+86) 195 1273 6464)',
 
     modalTitle: 'उत्पाद कैटलॉग और आधिकारिक कोटेशन का अनुरोध करें',
     modalDefaultInterest: 'संपूर्ण उत्पाद कैटलॉग और मूल्य सूची',
@@ -1358,7 +1358,7 @@ export const TRANSLATIONS = {
     thisWebsiteBadge: 'Situs Web Ini',
     copyrightText:
       'Great Square — Square Medical Technology (Shenzhen) Co., Ltd. Hak Cipta Dilindungi.',
-    whatsappSupport: 'Dukungan WhatsApp Langsung ((+86) 198 1197 6744)',
+    whatsappSupport: 'Dukungan WhatsApp Langsung ((+86) 195 1273 6464)',
 
     modalTitle: 'Minta Katalog Produk & Penawaran Resmi',
     modalDefaultInterest: 'Katalog Produk Lengkap & Daftar Harga',
@@ -1555,7 +1555,7 @@ export const TRANSLATIONS = {
     thisWebsiteBadge: 'Этот сайт',
     copyrightText:
       'Great Square — Square Medical Technology (Shenzhen) Co., Ltd. Все права защищены.',
-    whatsappSupport: 'Прямая поддержка WhatsApp ((+86) 198 1197 6744)',
+    whatsappSupport: 'Прямая поддержка WhatsApp ((+86) 195 1273 6464)',
 
     modalTitle: 'Запросить каталог продукции и коммерческое предложение',
     modalDefaultInterest: 'Полный каталог продукции и прайс-лист',

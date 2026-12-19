@@ -306,7 +306,7 @@ export default function AboutPage({ onNavigate, onOpenQuote, lang = 'en', t }) {
               </div>
 
               <span className="text-xs font-bold text-slate-700">
-                www.greatsquare.com
+                www.greatsquaremed.com
               </span>
             </div>
 
